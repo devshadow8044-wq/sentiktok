@@ -85,11 +85,13 @@ button:active{color:#ff8a1f}
 .side .liked span,.side .saved span{background:none}.side .liked svg{fill:#fe2c55;stroke:#fe2c55}.side .saved svg{fill:#ffc531;stroke:#ffc531}
 .who{margin-bottom:6px}.who i{width:42px;height:42px}.side .follow{left:11px;bottom:-9px;width:20px;height:20px;font-size:16px;line-height:18px}
 .disc{width:36px;height:36px;border-width:7px;font-size:12px}
+.loupe{position:absolute;right:12px;top:14px}.loupe img{display:block;width:24px;height:24px;filter:invert(1) drop-shadow(0 0 0 #000)}
+header{padding-right:44px}
 </style>
 </head>
 <body>
 <div id="app">
-<header><b>Sentiktok</b><button>Amis</button><button>Abonnements</button><button class="on">Pour toi</button></header>
+<header><b>Sentiktok</b><button>Amis</button><button>Abonnements</button><button class="on">Pour toi</button><a class="loupe" href="decouvrir.html" aria-label="Rechercher"><img src="icons/decouvrir.png" alt=""></a></header>
 <main id="feed"></main>
 <nav>
 <button><span><img src="icons/accueil.png" alt=""></span>Accueil</button><button onclick="location.href='decouvrir.html'"><span><img src="icons/decouvrir.png" alt=""></span>Découvrir</button>
