@@ -200,7 +200,7 @@ feed.addEventListener('click',save);$('#close').onclick=()=>$('#sheet').style.di
 let files=[],kind='',effect='none';
 const picked=new Set();
 const gal=$('#file');gal.accept='image/*,video/*';gal.multiple=true;
-function media(f){const m=document.createElement(f.file.type.startsWith('video')?'video':'img');m.src=f.url;m.muted=true;m.playsInline=true;m.style.filter=effect;return m}
+function media(f){if(f.thumb){const i=document.createElement('img');i.src=f.thumb;i.style.filter=effect;return i}const m=document.createElement(f.file.type.startsWith('video')?'video':'img');m.src=f.url;m.muted=true;m.playsInline=true;m.style.filter=effect;return m}
 function draw(){
   const add=document.createElement('button');add.textContent='+ Galerie';add.onclick=()=>gal.click();
   $('#media').replaceChildren(add,...files.filter(f=>f.file.type.startsWith(kind)).map(f=>{
@@ -209,14 +209,15 @@ function draw(){
     return b}));
   $('#send').hidden=!picked.size;
 }
-function publish(list){
+async function publish(list){
   let first;
   for(const f of list){
+    if(!f.url){try{f.url=Capacitor.convertFileSrc((await Capacitor.Plugins.Gallery.open({uri:f.uri})).path)}catch(e){continue}}
     const video=f.file.type.startsWith('video');
     const p=post({user:me,caption:'',[video?'src':'pic']:f.url},true);
     p.querySelector(video?'video':'.photo').style.filter=effect;first=p;
   }
-  picked.clear();$('#pub').style.display='none';first.scrollIntoView();
+  picked.clear();$('#pub').style.display='none';first?.scrollIntoView();
 }
 function choose(e){files=[...e.target.files].map(file=>({file,url:URL.createObjectURL(file)})).concat(files);e.target.value='';draw()}
 gal.onchange=choose;$('#cam').onchange=choose;
@@ -227,7 +228,12 @@ for(const [n,v] of [['Normal','none'],['Chaud','sepia(.35) saturate(1.5)'],['Fro
 document.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('.ptabs button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 $('#multi').onchange=()=>{picked.clear();draw()};
 $('#send').onclick=()=>publish([...picked]);
-$('#add').onclick=()=>{feed.querySelectorAll('video').forEach(v=>v.pause());$('#pub').style.display='flex';draw()};
+let loaded=false;
+async function gallery(){
+  const g=window.Capacitor?.Plugins?.Gallery;if(!g||loaded)return;
+  try{const r=await g.list();files=r.items.map(x=>({file:{type:x.video?'video/mp4':'image/jpeg'},thumb:x.thumb,uri:x.uri}));loaded=true;draw()}catch(e){}
+}
+$('#add').onclick=()=>{gallery();feed.querySelectorAll('video').forEach(v=>v.pause());$('#pub').style.display='flex';draw()};
 $('#px').onclick=()=>$('#pub').style.display='none';
 document.querySelectorAll('header button').forEach(b=>b.onclick=()=>toast('Bientôt disponible'));
 feed.innerHTML='<p id="empty">Aucune vidéo pour le moment.<br>Touche + pour publier.</p>';
