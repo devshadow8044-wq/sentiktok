@@ -54,6 +54,7 @@ nav{background:#0d0b14;border-top:1px solid #ffffff1a}nav svg{display:block;marg
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#grid:not(:has(button)){display:block;padding:40px 20px;opacity:.6}
 #grid button{aspect-ratio:3/4;font-size:40px}
 .photo{width:100%;height:100%;object-fit:contain}
+#empty{margin:auto;padding-top:45vh;text-align:center;opacity:.6}
 </style>
 </head>
 <body>
@@ -74,7 +75,6 @@ nav{background:#0d0b14;border-top:1px solid #ffffff1a}nav svg{display:block;marg
 
 <div id="toast" role="status"></div>
 </div>
-<script src="photos.js"></script>
 <script>
 const $=s=>document.querySelector(s), feed=$('#feed');
 let current;
@@ -106,6 +106,7 @@ function post({user,caption,color,src,pic,id},first){
   p.querySelector('.share').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>toast('Lien copié'),()=>toast('Copie impossible'));
   const v=p.querySelector('video');
   if(v){v.src=src;v.onclick=()=>v.muted=!v.muted}else{p.querySelector('.photo').src=pic;p.dataset.id=id}
+  $('#empty')?.remove();
   first?feed.prepend(p):feed.append(p);
   seen.observe(p);
   return p;
@@ -123,9 +124,9 @@ feed.addEventListener('click',save);feed.addEventListener('dblclick',save);
 $('#close').onclick=()=>$('#sheet').style.display='none';
 $('#add').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;
-  post({user:'moi',caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();$('#feed').firstElementChild.scrollIntoView();toast('Vidéo ajoutée')};
+  post({user:'utilisateur',caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();$('#feed').firstElementChild.scrollIntoView();toast('Vidéo ajoutée')};
 document.querySelectorAll('[data-soon],header button').forEach(b=>b.onclick=()=>toast('Bientôt disponible'));
-PICS.forEach((pic,i)=>post({user:'papino.et.ses.vid',caption:'',pic,id:i}));
+feed.innerHTML='<p id="empty">Aucune vidéo pour le moment.<br>Touche + pour publier.</p>';
 
 try{for(const x of JSON.parse(localStorage.getItem('sentiktok'))||[]){
   const p=[...document.querySelectorAll('.post')].find(p=>p.dataset.id==x.id);
