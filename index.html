@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentok</title>
+<style>
+:root{--or:#ff8a1f;--vi:#7b4dff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif}
+#app{position:relative;max-width:460px;height:100%;margin:auto;overflow:hidden;display:flex;flex-direction:column}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+header{position:absolute;top:env(safe-area-inset-top,0);left:0;right:0;z-index:2;display:flex;justify-content:center;gap:18px;padding:14px}
+header b{position:absolute;left:14px;color:var(--or)}
+header button{opacity:.6}header .on{opacity:1;font-weight:700;border-bottom:3px solid var(--or)}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.post{position:relative;height:100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
+.post video{width:100%;height:100%;object-fit:cover}
+.demo{font-size:90px}
+.info{position:absolute;left:14px;right:80px;bottom:16px;text-shadow:0 1px 4px #000}
+.side{position:absolute;right:8px;bottom:16px;display:flex;flex-direction:column;gap:16px;align-items:center;font-size:12px}
+.side button span{display:block;font-size:30px}
+.side .liked span{color:var(--or)}
+nav{display:flex;justify-content:space-around;align-items:center;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0));font-size:11px}
+nav span{display:block;font-size:20px}
+.plus{background:linear-gradient(90deg,var(--vi),var(--or));border-radius:10px;padding:6px 16px;font-size:22px}
+#sheet{position:absolute;left:0;right:0;bottom:0;height:60%;background:#1b1824;border-radius:16px 16px 0 0;display:none;flex-direction:column;padding:14px;z-index:3}
+#list{flex:1;overflow:auto;list-style:none}#list li{padding:8px 0}
+#form{display:flex;gap:8px}#form input{flex:1;padding:12px;border-radius:20px;border:0;font-size:16px}
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:8px;display:none;z-index:4;white-space:nowrap}
+header b{font-size:22px;font-weight:900;font-style:italic;letter-spacing:-1px;background:linear-gradient(90deg,#b69bff,var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+header{background:linear-gradient(#000a,transparent);align-items:center}
+.post::before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(#ffffff38,transparent 70%)}
+.post::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#000c);pointer-events:none}
+.info,.side{z-index:1}.demo{position:relative;font-size:120px;filter:drop-shadow(0 16px 24px #0008);animation:float 4s ease-in-out infinite}
+.info b{font-size:17px}.info p{margin-top:6px;opacity:.9}
+.side button span{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 4px;border-radius:50%;background:#ffffff1f;backdrop-filter:blur(10px);border:1px solid #ffffff30}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side .liked span{background:linear-gradient(135deg,var(--vi),var(--or));animation:pop .35s}.liked svg{fill:#fff}
+nav{background:#0d0b14;border-top:1px solid #ffffff1a}nav svg{display:block;margin:0 auto 2px}
+.plus{border-radius:50%;width:52px;height:52px;padding:0;font-size:30px;box-shadow:0 0 18px #7b4dffaa}
+#sheet{background:#1b1824f2}
+@keyframes float{50%{transform:translateY(-12px)}}@keyframes pop{50%{transform:scale(1.3)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.side .saved span{background:#ffc531;color:#000;animation:pop .35s}.saved svg{fill:currentColor}
+#favs{position:absolute;inset:0;background:#0d0b14;z-index:3;display:none;overflow:auto;padding:14px}
+#favs h2{margin:12px 0}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#grid button{aspect-ratio:3/4;border-radius:8px;overflow:hidden;font-size:13px;padding:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="app">
+<header><b>Sentok</b><button>Abonnements</button><button class="on">Pour toi</button></header>
+<main id="feed"></main>
+<nav>
+<button><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></span>Accueil</button><button data-soon><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></span>Découvrir</button>
+<button class="plus" id="add" aria-label="Publier une vidéo">+</button>
+<button data-soon><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg></span>Messages</button><button id="profil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0"/></svg></span>Profil</button>
+</nav>
+<input type="file" id="file" accept="video/*" hidden>
+<section id="sheet">
+<button id="close" style="align-self:flex-end">✕ Fermer</button>
+<ul id="list"></ul>
+<form id="form"><input id="text" placeholder="Ajouter un commentaire" required><button>Envoyer</button></form>
+</section>
+<section id="favs"><button id="back">✕ Fermer</button><h2>Mes favoris</h2><div id="grid"></div></section>
+<div id="toast" role="status"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), feed=$('#feed');
+let current;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+const seen=new IntersectionObserver(es=>es.forEach(e=>{
+  const v=e.target.querySelector('video');
+  if(v) e.isIntersecting?v.play().catch(()=>{}):v.pause();
+}),{threshold:.6});
+
+function post({user,caption,emoji,color,src},first){
+  const p=document.createElement('article');p.className='post';p.style.background=color||'#000';
+  p.innerHTML=(src?'<video loop muted playsinline></video>':'<div class="demo"></div>')+
+  '<div class="info"><b></b><p></p></div><div class="side">'+
+  '<button class="follow"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Suivre</button>'+
+  '<button class="like"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg></span><i>0</i></button>'+
+  '<button class="com"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 8 0 0 1-13 7l-5 2 2-5a9 8 0 1 1 16-4z"/></svg></span><i>0</i></button>'+
+  '<button class="fav" aria-pressed="false"><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><i>Favoris</i></button>'+
+  '<button class="share"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 0-8 4-12 11-12z"/></svg></span>Partager</button></div>';
+  p.querySelector('b').textContent='@'+user;
+  p.querySelector('p').textContent=caption;
+  const like=p.querySelector('.like'), comments=[];
+  const toggle=()=>{const on=like.classList.toggle('liked');like.querySelector('i').textContent=on?1:0};
+  like.onclick=toggle;
+  p.ondblclick=e=>{if(!e.target.closest('button')&&!like.classList.contains('liked'))toggle()};
+  const fav=p.querySelector('.fav');
+  fav.onclick=()=>{const on=fav.classList.toggle('saved');fav.setAttribute('aria-pressed',on);toast(on?'Ajouté aux favoris':'Retiré des favoris')};
+  p.querySelector('.follow').onclick=e=>e.currentTarget.lastChild.textContent='Suivi';
+  p.querySelector('.com').onclick=e=>{current={comments,count:e.currentTarget.querySelector('i')};show();$('#sheet').style.display='flex'};
+  p.querySelector('.share').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>toast('Lien copié'),()=>toast('Copie impossible'));
+  const v=p.querySelector('video');
+  if(v){v.src=src;v.onclick=()=>v.muted=!v.muted}else p.querySelector('.demo').textContent=emoji;
+  first?feed.prepend(p):feed.append(p);
+  seen.observe(p);
+  return p;
+}
+function show(){
+  $('#list').replaceChildren(...current.comments.map(c=>{const li=document.createElement('li');li.textContent='Moi : '+c;return li}));
+}
+$('#form').onsubmit=e=>{e.preventDefault();const t=$('#text').value.trim();if(!t)return;
+  current.comments.push(t);current.count.textContent=current.comments.length;$('#text').value='';show()};
+$('#profil').onclick=()=>{
+  const items=[...document.querySelectorAll('.post')].filter(p=>p.querySelector('.saved')).map(p=>{
+    const b=document.createElement('button');b.style.background=p.style.background;
+    b.textContent=(p.querySelector('.demo')?.textContent||'▶')+' '+p.querySelector('.info b').textContent;
+    b.onclick=()=>{$('#favs').style.display='none';p.scrollIntoView()};return b});
+  $('#grid').replaceChildren(...(items.length?items:['Aucun favori pour le moment.']));
+  $('#favs').style.display='block'};
+$('#back').onclick=()=>$('#favs').style.display='none';
+$('#close').onclick=()=>$('#sheet').style.display='none';
+$('#add').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  post({user:'moi',caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();toast('Vidéo ajoutée')};
+document.querySelectorAll('[data-soon],header button').forEach(b=>b.onclick=()=>toast('Bientôt disponible'));
+post({user:'awa',caption:'Coucher de soleil à la plage #sentok',emoji:'🌅',color:'#7a3410'});
+post({user:'moussa',caption:'Nouveau pas de danse #danse',emoji:'🕺',color:'#35206e'});
+post({user:'fatou',caption:'Ma recette du jour #cuisine',emoji:'🍲',color:'#0d4f45'});
+</script>
+</body>
+</html>
