@@ -101,5 +101,7 @@ for(const id of ['name','bio']){const el=$('#'+id);
 $('#pic').onchange=e=>{const f=e.target.files[0];if(f)$('.av').style.backgroundImage=`url(${URL.createObjectURL(f)})`};
 grid();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="serveur.js"></script>
 </body>
 </html>
