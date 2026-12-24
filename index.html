@@ -167,7 +167,7 @@ function post({user,caption,color,src,pic,id},first){
   p.querySelector('b').textContent='@'+user;
   p.querySelector('p').textContent=caption;
   const like=p.querySelector('.like'), comments=[];
-  const toggle=()=>{const on=like.classList.toggle('liked');like.querySelector('i').textContent=on?1:0};
+  const toggle=()=>{if(p.toggle)return p.toggle();const on=like.classList.toggle('liked');like.querySelector('i').textContent=on?1:0};
   like.onclick=toggle;
   let last=0,timer;
   p.addEventListener('pointerup',e=>{
@@ -209,14 +209,14 @@ function heart(c){const b=document.createElement('button');b.className='ch'+(c.l
 function item(c,list,root){
   const li=document.createElement('li');
   li.innerHTML='<i class="mini"></i><div><small></small><p></p><small>À l’instant <button type="button">Répondre</button></small></div>';
-  li.querySelector('small').textContent=me;li.querySelector('p').textContent=c.t;
+  li.querySelector('small').textContent=c.user||me;li.querySelector('p').textContent=c.t;
   if(c.img){const m=document.createElement('img');m.src=c.img;li.querySelector('p').append(m)}
   li.querySelector('button').onclick=()=>{replyTo=root;$('#text').placeholder='Répondre à '+me;$('#text').focus()};
   li.append(heart(c));
   let hold;const stop=()=>clearTimeout(hold);
-  li.onpointerdown=e=>{if(e.target.closest('button'))return;hold=setTimeout(()=>{
+  li.onpointerdown=e=>{if(e.target.closest('button')||(c.user&&c.user!==me))return;hold=setTimeout(()=>{
     const d=document.createElement('button');d.className='del';d.textContent='Supprimer';
-    d.onclick=()=>{list.splice(list.indexOf(c),1);show()};li.querySelector('div').append(d)},600)};
+    d.onclick=()=>{list.splice(list.indexOf(c),1);window.onDelete?.(c);show()};li.querySelector('div').append(d)},600)};
   li.onpointerup=li.onpointercancel=li.onpointerleave=stop;
   return li;
 }
@@ -286,19 +286,13 @@ $('#px').onclick=()=>$('#pub').style.display='none';
 document.querySelectorAll('header button').forEach(b=>b.onclick=()=>toast('Bientôt disponible'));
 feed.innerHTML='<p id="empty">Aucune vidéo pour le moment.<br>Touche + pour publier.</p>';
 
-// Vidéos de test dessinées par le navigateur
-function testVideo(hue){
-  const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d');
-  let t=0;const draw=()=>{t+=2;g.fillStyle=`hsl(${(hue+t/2)%360} 70% 30%)`;g.fillRect(0,0,270,480);
-    g.fillStyle='#fff';g.beginPath();g.arc(135+80*Math.sin(t/30),240+140*Math.cos(t/45),30,0,7);g.fill()};
-  draw();setInterval(draw,40);return c.captureStream(25);
-}
-[260,30,170].forEach(n=>post({user:'sentiktok',caption:'Vidéo de test',src:testVideo(n)},true));
 try{for(const x of JSON.parse(localStorage.getItem('sentiktok'))||[]){
   const p=[...document.querySelectorAll('.post')].find(p=>p.dataset.id==x.id);
   if(!p)continue;if(x.liked){p.querySelector('.like').classList.add('liked');p.querySelector('.like i').textContent=1}
   if(x.saved)p.querySelector('.fav').classList.add('saved')}}catch(e){}
 document.addEventListener('pointerdown',()=>feed.querySelectorAll('video').forEach(v=>v.muted=false));
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="serveur.js"></script>
 </body>
 </html>
