@@ -95,6 +95,12 @@ button:focus:not(:focus-visible),label:focus:not(:focus-visible){outline:none}
 
 </div>
 <script>
+let me=null;try{me=localStorage.getItem('sentiktok-session')}catch(e){}
+const login=()=>location.href='connexion.html';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.like,.fav,.com,.follow,#add,#profil,header button:not(.on),nav button:nth-child(4)');
+  if(b&&!me){e.stopImmediatePropagation();e.preventDefault();login()}
+},true);
 const $=s=>document.querySelector(s), feed=$('#feed');
 let current;
 function toast(){}
@@ -123,6 +129,7 @@ function post({user,caption,color,src,pic,id},first){
     if(e.target.closest('button'))return;
     const now=Date.now();
     if(now-last<300){
+      if(!me){clearTimeout(timer);login();return}
       clearTimeout(timer);
       if(!like.classList.contains('liked'))toggle();
       const r=p.getBoundingClientRect(),h=document.createElement('div');
@@ -163,7 +170,7 @@ function save(){try{localStorage.setItem('sentiktok',JSON.stringify([...document
 feed.addEventListener('click',save);$('#close').onclick=()=>$('#sheet').style.display='none';
 $('#add').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;
-  post({user:'utilisateur',caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();$('#feed').firstElementChild.scrollIntoView();toast('Vidéo ajoutée')};
+  post({user:me,caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();$('#feed').firstElementChild.scrollIntoView();toast('Vidéo ajoutée')};
 document.querySelectorAll('[data-soon],header button').forEach(b=>b.onclick=()=>toast('Bientôt disponible'));
 feed.innerHTML='<p id="empty">Aucune vidéo pour le moment.<br>Touche + pour publier.</p>';
 
