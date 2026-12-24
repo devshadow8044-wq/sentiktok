@@ -19,8 +19,17 @@ input{width:100%;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:
 footer{margin:auto -28px 0;padding:18px;text-align:center;border-top:1px solid #eee;background:#fafafa}
 footer button{background:none;border:0;color:#fe2c55;font-weight:700;font-size:15px}
 </style>
+<style>
+#load{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center;animation:bye .2s .7s forwards}
+#load i{width:16px;height:16px;border-radius:50%;background:#ff8a1f;animation:swapA .6s ease-in-out infinite alternate}
+#load i+i{background:#7b4dff;animation-name:swapB}
+@keyframes swapA{to{transform:translateX(16px)}}@keyframes swapB{to{transform:translateX(-16px)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#load{display:none}}
+</style>
 </head>
 <body>
+<div id="load" aria-hidden="true"><i></i><i></i></div>
 <a href="index.html" aria-label="Fermer">×</a>
 <h1 id="title">S’inscrire à Sentiktok</h1>
 <p class="sub">Crée un profil pour aimer, commenter, suivre et publier.</p>
