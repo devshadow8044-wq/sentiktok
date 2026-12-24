@@ -26,9 +26,9 @@ button:active{color:#ff8a1f}
 </style>
 <style>
 #load{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center;animation:bye .2s .7s forwards}
-#load i{width:16px;height:16px;border-radius:50%;background:#ff8a1f;animation:swapA .6s ease-in-out infinite alternate}
-#load i+i{background:#7b4dff;animation-name:swapB}
-@keyframes swapA{to{transform:translateX(16px)}}@keyframes swapB{to{transform:translateX(-16px)}}
+#load i{width:18px;height:18px;margin:0 -9px;border-radius:50%;background:#ff8a1f;animation:cross .8s linear infinite}
+#load i+i{background:#7b4dff;animation-delay:-.4s}
+@keyframes cross{0%,100%{transform:translateX(-12px);z-index:1}25%{transform:translateX(0) scale(1.25);z-index:2}50%{transform:translateX(12px);z-index:1}75%{transform:translateX(0) scale(.7);z-index:0}}
 @keyframes bye{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#load{display:none}}
 </style>
@@ -45,7 +45,7 @@ button:active{color:#ff8a1f}
 <nav>
 <button onclick="location.href='index.html'"><span><img src="icons/accueil.png" alt=""></span>Accueil</button><button><span><img src="icons/decouvrir.png" alt=""></span>Découvrir</button>
 <button onclick="location.href='index.html'" class="plus" aria-label="Publier une vidéo">+</button>
-<button><span><img src="icons/messages.png" alt=""></span>Messages</button><button onclick="location.href='profil.html'"><span><img src="icons/compte.png" alt=""></span>Moi</button>
+<button onclick="location.href='messages.html'"><span><img src="icons/messages.png" alt=""></span>Messages</button><button onclick="location.href='profil.html'"><span><img src="icons/compte.png" alt=""></span>Moi</button>
 </nav>
 </div>
 <script>
