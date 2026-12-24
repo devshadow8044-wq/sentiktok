@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentiktok - Rechercher</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font-family:system-ui,sans-serif;max-width:460px;margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px}
+a,button{background:none;border:0;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+form{display:flex;gap:10px;align-items:center}
+.back{font-size:30px;line-height:1}
+input{flex:1;min-width:0;padding:10px 14px;border-radius:8px;border:0;background:#222;color:#fff;font-size:16px}
+.go{color:#ff8a1f;font-weight:700}
+.line{display:flex;align-items:center;justify-content:space-between;padding:13px 4px}
+.line button:first-child{flex:1;text-align:left}
+.empty{text-align:center;opacity:.6;padding:40px 10px}
+</style>
+</head>
+<body>
+<form id="f"><a class="back" href="index.html" aria-label="Retour">‹</a><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher" autofocus><button class="go">Rechercher</button></form>
+<div id="res"></div>
+<script>
+const $=s=>document.querySelector(s);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let recent=load('sentiktok-recherches')||[];
+const save=()=>{try{localStorage.setItem('sentiktok-recherches',JSON.stringify(recent))}catch(e){}};
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function history(){
+  $('#res').replaceChildren(...recent.map((r,i)=>{
+    const d=el('div','','line'),a=el('button','🕘  '+r),x=el('button','✕');
+    a.onclick=()=>{$('#q').value=r;search()};
+    x.setAttribute('aria-label','Supprimer');x.onclick=()=>{recent.splice(i,1);save();history()};
+    d.append(a,x);return d}));
+}
+function search(){
+  const q=$('#q').value.trim();if(!q)return;
+  recent=[q,...recent.filter(r=>r!==q)].slice(0,8);save();
+  const names=Object.values(load('sentiktok-comptes')||{}).map(c=>c.name).filter(n=>n.toLowerCase().includes(q.toLowerCase().replace(/^@/,'')));
+  $('#res').replaceChildren(...(names.length?names.map(n=>el('div','@'+n,'line')):[el('p','Aucun résultat.','empty')]));
+}
+$('#f').onsubmit=e=>{e.preventDefault();search()};
+$('#q').oninput=()=>{if(!$('#q').value)history()};
+history();
+</script>
+</body>
+</html>
