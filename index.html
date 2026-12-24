@@ -72,6 +72,9 @@ header b{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.burst{display:none}}
 .side .follow.gone{opacity:0;transform:scale(0);transition:.35s}
 .paused::before{content:"▶";position:absolute;inset:0;width:auto;height:auto;background:none;display:grid;place-items:center;z-index:1;font-size:72px;color:#fffa;pointer-events:none;animation:pop .25s}
+*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,label,nav{user-select:none;-webkit-user-select:none}
+button:focus:not(:focus-visible),label:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
@@ -90,12 +93,11 @@ header b{display:none}
 <form id="form"><input id="text" placeholder="Ajouter un commentaire" required><button>Envoyer</button></form>
 </section>
 
-<div id="toast" role="status"></div>
 </div>
 <script>
 const $=s=>document.querySelector(s), feed=$('#feed');
 let current;
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+function toast(){}
 const seen=new IntersectionObserver(es=>es.forEach(e=>{
   const v=e.target.querySelector('video');
   if(v) e.target.classList.remove('paused'), e.isIntersecting?v.play().catch(()=>{}):v.pause();
