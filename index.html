@@ -88,6 +88,14 @@ button:active{color:#ff8a1f}
 .loupe{position:absolute;right:12px;top:14px}.loupe img{display:block;width:24px;height:24px;filter:invert(1) drop-shadow(0 0 0 #000)}
 header{padding-right:44px}
 .loupe{color:#fff}.loupe svg{display:block;width:26px;height:26px}
+#pub{position:absolute;inset:0;z-index:5;background:#000;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#px{align-self:flex-start;font-size:24px;padding:12px 16px}
+.cam{margin:0 12px;padding:20px;background:#161616;border-radius:12px;text-align:center;font-weight:600}.cam b{display:block;font-size:30px}
+.fx{display:flex;gap:8px;overflow-x:auto;padding:12px}.fx button{flex:0 0 66px;height:66px;background:#1c1c1c;border-radius:10px;font-size:13px;border:2px solid transparent}.fx .on{border-color:#fff}
+.ptabs{display:flex}.ptabs button{flex:1;padding:12px;opacity:.6;border-bottom:2px solid transparent}.ptabs .on{opacity:1;border-color:#fff}
+#media{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;align-content:start}
+#media button{aspect-ratio:1;background:#161616;padding:0;overflow:hidden}#media img,#media video{width:100%;height:100%;object-fit:cover}#media .sel{outline:3px solid #ff8a1f;outline-offset:-3px}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}#send{background:#fe2c55;border-radius:20px;padding:8px 20px;font-weight:700}
 </style>
 </head>
 <body>
@@ -106,6 +114,14 @@ header{padding-right:44px}
 <form id="form"><input id="text" placeholder="Ajouter un commentaire" required><button>Envoyer</button></form>
 </section>
 
+<section id="pub">
+<button id="px" aria-label="Fermer">✕</button>
+<label class="cam"><b>📷</b>Appareil photo<input type="file" id="cam" accept="image/*,video/*" capture="environment" hidden></label>
+<div class="fx"></div>
+<div class="ptabs"><button class="on" data-k="">Tout</button><button data-k="video">Vidéos</button><button data-k="image">Photos</button></div>
+<div id="media"></div>
+<div class="bar"><label><input type="checkbox" id="multi"> Sélection multiple</label><button id="send" hidden>Publier</button></div>
+</section>
 </div>
 <script>
 let me=null;try{me=localStorage.getItem('sentiktok-session')}catch(e){}
@@ -165,7 +181,7 @@ function post({user,caption,color,src,pic,id},first){
   p.querySelector('.com').onclick=e=>{current={comments,count:e.currentTarget.querySelector('i')};show();$('#sheet').style.display='flex'};
   p.querySelector('.share').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>toast('Lien copié'),()=>toast('Copie impossible'));
   const v=p.querySelector('video');
-  if(v){v.src=src;}else{p.querySelector('.photo').src=pic;p.dataset.id=id}
+  if(v){v.src=src;}else{p.querySelector('.photo').src=pic;if(id!==undefined)p.dataset.id=id}
   $('#empty')?.remove();
   first?feed.prepend(p):feed.append(p);
   seen.observe(p);
@@ -181,9 +197,38 @@ $('nav button').onclick=()=>feed.scrollTo({top:0,behavior:'smooth'});
 function save(){try{localStorage.setItem('sentiktok',JSON.stringify([...document.querySelectorAll('.post[data-id]')].map(p=>({
   id:+p.dataset.id,saved:!!p.querySelector('.saved'),liked:!!p.querySelector('.liked')}))))}catch(e){}}
 feed.addEventListener('click',save);$('#close').onclick=()=>$('#sheet').style.display='none';
-$('#add').onclick=()=>$('#file').click();
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;
-  post({user:me,caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();$('#feed').firstElementChild.scrollIntoView();toast('Vidéo ajoutée')};
+let files=[],kind='',effect='none';
+const picked=new Set();
+const gal=$('#file');gal.accept='image/*,video/*';gal.multiple=true;
+function media(f){const m=document.createElement(f.file.type.startsWith('video')?'video':'img');m.src=f.url;m.muted=true;m.playsInline=true;m.style.filter=effect;return m}
+function draw(){
+  const add=document.createElement('button');add.textContent='+ Galerie';add.onclick=()=>gal.click();
+  $('#media').replaceChildren(add,...files.filter(f=>f.file.type.startsWith(kind)).map(f=>{
+    const b=document.createElement('button');b.append(media(f));b.classList.toggle('sel',picked.has(f));
+    b.onclick=()=>{if(!$('#multi').checked){publish([f]);return}picked.has(f)?picked.delete(f):picked.add(f);draw()};
+    return b}));
+  $('#send').hidden=!picked.size;
+}
+function publish(list){
+  let first;
+  for(const f of list){
+    const video=f.file.type.startsWith('video');
+    const p=post({user:me,caption:'',[video?'src':'pic']:f.url},true);
+    p.querySelector(video?'video':'.photo').style.filter=effect;first=p;
+  }
+  picked.clear();$('#pub').style.display='none';first.scrollIntoView();
+}
+function choose(e){files=[...e.target.files].map(file=>({file,url:URL.createObjectURL(file)})).concat(files);e.target.value='';draw()}
+gal.onchange=choose;$('#cam').onchange=choose;
+for(const [n,v] of [['Normal','none'],['Chaud','sepia(.35) saturate(1.5)'],['Froid','hue-rotate(20deg) saturate(1.2)'],['N&B','grayscale(1)'],['Éclat','brightness(1.15) contrast(1.1)']]){
+  const b=document.createElement('button');b.textContent=n;b.classList.toggle('on',v===effect);
+  b.onclick=()=>{effect=v;document.querySelectorAll('.fx button').forEach(x=>x.classList.toggle('on',x===b));draw()};$('.fx').append(b);
+}
+document.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('.ptabs button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('#multi').onchange=()=>{picked.clear();draw()};
+$('#send').onclick=()=>publish([...picked]);
+$('#add').onclick=()=>{feed.querySelectorAll('video').forEach(v=>v.pause());$('#pub').style.display='flex';draw()};
+$('#px').onclick=()=>$('#pub').style.display='none';
 document.querySelectorAll('header button').forEach(b=>b.onclick=()=>toast('Bientôt disponible'));
 feed.innerHTML='<p id="empty">Aucune vidéo pour le moment.<br>Touche + pour publier.</p>';
 
