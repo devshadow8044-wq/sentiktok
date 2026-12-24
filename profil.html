@@ -55,7 +55,7 @@ nav{background:#0d0b14;border-top:1px solid #ffffff1a}nav svg{display:block;marg
 #grid button{aspect-ratio:3/4;font-size:40px}
 html,body,#app{background:#fff;color:#161616}nav{background:#fff;border-top:1px solid #eee}nav .plus{color:#fff}
 #me{display:block;background:#fff;padding-top:calc(16px + env(safe-area-inset-top,0px))}
-.top{display:flex;justify-content:space-between;padding:0 18px;font-size:24px}
+.top{align-items:center;display:flex;justify-content:space-between;padding:0 18px;font-size:24px}
 .av{margin-top:-10px}.av b{border-color:#fff;color:#fff}
 .stats p{border-right:1px solid #eee}.stats p:last-child{border:0}.tabs{border-color:#eee}.tabs .on{border-color:#161616}
 #grid button{position:relative;border-radius:0;background:center/cover}
@@ -63,12 +63,13 @@ html,body,#app{background:#fff;color:#161616}nav{background:#fff;border-top:1px 
 *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button,label,nav{user-select:none;-webkit-user-select:none}
 button:focus:not(:focus-visible),label:focus:not(:focus-visible){outline:none}
+.top span:last-child{font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="app">
 <section id="me">
-<div class="top"><span>👤+</span><span>⋮</span></div>
+<div class="top"><span></span><span role="button">Déconnexion</span></div>
 <label class="av" aria-label="Changer la photo"><input type="file" id="pic" accept="image/*" hidden><b>+</b></label>
 <h2 id="name" contenteditable>Ton nom</h2><p class="at">@utilisateur</p>
 <div class="stats"><p><b>0</b>Suivis</p><p><b>0</b>Followers</p><p><b>0</b>J'aime</p></div>
@@ -84,6 +85,10 @@ button:focus:not(:focus-visible),label:focus:not(:focus-visible){outline:none}
 </div>
 <script>
 const $=s=>document.querySelector(s);
+let me=null;try{me=localStorage.getItem('sentiktok-session')}catch(e){}
+if(!me)location.replace('connexion.html');
+else $('.at').textContent='@'+me;
+$('.top span:last-child').onclick=()=>{try{localStorage.removeItem('sentiktok-session')}catch(e){}location.href='index.html'};
 let tab='all';
 function grid(){$('#grid').textContent=tab==='all'?'Aucune vidéo pour le moment.':'Rien ici pour le moment.'}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));grid()});
