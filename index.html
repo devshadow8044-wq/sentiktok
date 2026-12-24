@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sentok</title>
+<title>Sentiktok</title>
 <style>
 :root{--or:#ff8a1f;--vi:#7b4dff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -46,16 +46,24 @@ nav{background:#0d0b14;border-top:1px solid #ffffff1a}nav svg{display:block;marg
 #favs{position:absolute;inset:0;background:#0d0b14;z-index:3;display:none;overflow:auto;padding:14px}
 #favs h2{margin:12px 0}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #grid button{aspect-ratio:3/4;border-radius:8px;overflow:hidden;font-size:13px;padding:4px;overflow-wrap:anywhere}
+#me{display:none;flex:1;overflow:auto;text-align:center;background:#0d0b14;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.av{display:block;width:108px;height:108px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,var(--vi),var(--or)) center/cover;position:relative;cursor:pointer}
+.av b{position:absolute;right:0;bottom:0;background:var(--or);border:3px solid #0d0b14;border-radius:50%;width:32px;height:32px;line-height:25px;font-size:22px}
+.at{opacity:.6;margin:4px}.stats{display:flex;justify-content:center;margin:14px}.stats p{width:96px;font-size:13px;opacity:.85}.stats b{display:block;font-size:20px}
+#bio{padding:0 24px 14px}.tabs{display:flex;border-bottom:1px solid #ffffff1a}.tabs button{flex:1;padding:12px;opacity:.5}.tabs .on{opacity:1;border-bottom:3px solid var(--or)}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#grid:not(:has(button)){display:block;padding:40px 20px;opacity:.6}
+#grid button{aspect-ratio:3/4;font-size:40px}
+.photo{width:100%;height:100%;object-fit:contain}
 </style>
 </head>
 <body>
 <div id="app">
-<header><b>Sentok</b><button>Abonnements</button><button class="on">Pour toi</button></header>
+<header><b>Sentiktok</b><button>Abonnements</button><button class="on">Pour toi</button></header>
 <main id="feed"></main>
 <nav>
 <button><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></span>Accueil</button><button data-soon><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></span>Découvrir</button>
 <button class="plus" id="add" aria-label="Publier une vidéo">+</button>
-<button data-soon><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg></span>Messages</button><button id="profil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0"/></svg></span>Profil</button>
+<button data-soon><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg></span>Messages</button><button id="profil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0"/></svg></span>Moi</button>
 </nav>
 <input type="file" id="file" accept="video/*" hidden>
 <section id="sheet">
@@ -63,9 +71,10 @@ nav{background:#0d0b14;border-top:1px solid #ffffff1a}nav svg{display:block;marg
 <ul id="list"></ul>
 <form id="form"><input id="text" placeholder="Ajouter un commentaire" required><button>Envoyer</button></form>
 </section>
-<section id="favs"><button id="back">✕ Fermer</button><h2>Mes favoris</h2><div id="grid"></div></section>
+
 <div id="toast" role="status"></div>
 </div>
+<script src="photos.js"></script>
 <script>
 const $=s=>document.querySelector(s), feed=$('#feed');
 let current;
@@ -75,9 +84,9 @@ const seen=new IntersectionObserver(es=>es.forEach(e=>{
   if(v) e.isIntersecting?v.play().catch(()=>{}):v.pause();
 }),{threshold:.6});
 
-function post({user,caption,emoji,color,src},first){
+function post({user,caption,color,src,pic,id},first){
   const p=document.createElement('article');p.className='post';p.style.background=color||'#000';
-  p.innerHTML=(src?'<video loop muted playsinline></video>':'<div class="demo"></div>')+
+  p.innerHTML=(src?'<video loop muted playsinline></video>':'<img class="photo" alt="">')+
   '<div class="info"><b></b><p></p></div><div class="side">'+
   '<button class="follow"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Suivre</button>'+
   '<button class="like"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg></span><i>0</i></button>'+
@@ -96,7 +105,7 @@ function post({user,caption,emoji,color,src},first){
   p.querySelector('.com').onclick=e=>{current={comments,count:e.currentTarget.querySelector('i')};show();$('#sheet').style.display='flex'};
   p.querySelector('.share').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>toast('Lien copié'),()=>toast('Copie impossible'));
   const v=p.querySelector('video');
-  if(v){v.src=src;v.onclick=()=>v.muted=!v.muted}else p.querySelector('.demo').textContent=emoji;
+  if(v){v.src=src;v.onclick=()=>v.muted=!v.muted}else{p.querySelector('.photo').src=pic;p.dataset.id=id}
   first?feed.prepend(p):feed.append(p);
   seen.observe(p);
   return p;
@@ -106,22 +115,22 @@ function show(){
 }
 $('#form').onsubmit=e=>{e.preventDefault();const t=$('#text').value.trim();if(!t)return;
   current.comments.push(t);current.count.textContent=current.comments.length;$('#text').value='';show()};
-$('#profil').onclick=()=>{
-  const items=[...document.querySelectorAll('.post')].filter(p=>p.querySelector('.saved')).map(p=>{
-    const b=document.createElement('button');b.style.background=p.style.background;
-    b.textContent=(p.querySelector('.demo')?.textContent||'▶')+' '+p.querySelector('.info b').textContent;
-    b.onclick=()=>{$('#favs').style.display='none';p.scrollIntoView()};return b});
-  $('#grid').replaceChildren(...(items.length?items:['Aucun favori pour le moment.']));
-  $('#favs').style.display='block'};
-$('#back').onclick=()=>$('#favs').style.display='none';
+$('#profil').onclick=()=>location.href='profil.html';
+$('nav button').onclick=()=>feed.scrollTo({top:0,behavior:'smooth'});
+function save(){try{localStorage.setItem('sentiktok',JSON.stringify([...document.querySelectorAll('.post[data-id]')].map(p=>({
+  id:+p.dataset.id,saved:!!p.querySelector('.saved'),liked:!!p.querySelector('.liked')}))))}catch(e){}}
+feed.addEventListener('click',save);feed.addEventListener('dblclick',save);
 $('#close').onclick=()=>$('#sheet').style.display='none';
 $('#add').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;
-  post({user:'moi',caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();toast('Vidéo ajoutée')};
+  post({user:'moi',caption:f.name,src:URL.createObjectURL(f)},true).scrollIntoView();$('#feed').firstElementChild.scrollIntoView();toast('Vidéo ajoutée')};
 document.querySelectorAll('[data-soon],header button').forEach(b=>b.onclick=()=>toast('Bientôt disponible'));
-post({user:'awa',caption:'Coucher de soleil à la plage #sentok',emoji:'🌅',color:'#7a3410'});
-post({user:'moussa',caption:'Nouveau pas de danse #danse',emoji:'🕺',color:'#35206e'});
-post({user:'fatou',caption:'Ma recette du jour #cuisine',emoji:'🍲',color:'#0d4f45'});
+PICS.forEach((pic,i)=>post({user:'papino.et.ses.vid',caption:'',pic,id:i}));
+
+try{for(const x of JSON.parse(localStorage.getItem('sentiktok'))||[]){
+  const p=[...document.querySelectorAll('.post')].find(p=>p.dataset.id==x.id);
+  if(!p)continue;if(x.liked){p.querySelector('.like').classList.add('liked');p.querySelector('.like i').textContent=1}
+  if(x.saved)p.querySelector('.fav').classList.add('saved')}}catch(e){}
 </script>
 </body>
 </html>
