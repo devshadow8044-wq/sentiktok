@@ -75,6 +75,7 @@ header b{display:none}
 *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button,label,nav{user-select:none;-webkit-user-select:none}
 button:focus:not(:focus-visible),label:focus:not(:focus-visible){outline:none}
+nav img{display:block;width:24px;height:24px;margin:0 auto 2px}nav img{filter:invert(1)}
 </style>
 </head>
 <body>
@@ -82,9 +83,9 @@ button:focus:not(:focus-visible),label:focus:not(:focus-visible){outline:none}
 <header><b>Sentiktok</b><button>Amis</button><button>Abonnements</button><button class="on">Pour toi</button></header>
 <main id="feed"></main>
 <nav>
-<button><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></span>Accueil</button><button data-soon><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></span>Découvrir</button>
+<button><span><img src="icons/accueil.png" alt=""></span>Accueil</button><button data-soon><span><img src="icons/decouvrir.png" alt=""></span>Découvrir</button>
 <button class="plus" id="add" aria-label="Publier une vidéo">+</button>
-<button data-soon><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg></span>Messages</button><button id="profil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0"/></svg></span>Moi</button>
+<button data-soon><span><img src="icons/messages.png" alt=""></span>Messages</button><button id="profil"><span><img src="icons/compte.png" alt=""></span>Moi</button>
 </nav>
 <input type="file" id="file" accept="video/*" hidden>
 <section id="sheet">
