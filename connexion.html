@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentiktok - Connexion</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;background:#fff;color:#161616;max-width:420px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:16px 28px 0}
+a{color:inherit;text-decoration:none;font-size:30px}
+h1{text-align:center;margin:30px 0 8px;font-size:26px}
+.sub{text-align:center;color:#777;font-size:14px;margin-bottom:24px}
+.tabs{display:flex;border-bottom:1px solid #eee;margin-bottom:16px}
+.tabs button{flex:1;padding:10px;background:none;border:0;font-size:15px;color:#888}
+.tabs .on{color:#161616;border-bottom:2px solid #161616}
+input{width:100%;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:16px;margin-bottom:10px;outline:0}
+.go{width:100%;padding:14px;border:0;border-radius:4px;background:#fe2c55;color:#fff;font-size:16px;font-weight:700;margin-top:10px}
+#err{color:#c8102e;font-size:13px;min-height:20px}
+footer{margin:auto -28px 0;padding:18px;text-align:center;border-top:1px solid #eee;background:#fafafa}
+footer button{background:none;border:0;color:#fe2c55;font-weight:700;font-size:15px}
+</style>
+</head>
+<body>
+<a href="index.html" aria-label="Fermer">×</a>
+<h1 id="title">S’inscrire à Sentiktok</h1>
+<p class="sub">Crée un profil pour aimer, commenter, suivre et publier.</p>
+<div class="tabs"><button type="button" class="on" data-t="tel">Téléphone</button><button type="button" data-t="email">E-mail</button></div>
+<form id="f">
+<input id="user" placeholder="Nom d’utilisateur" autocomplete="username" minlength="3" required>
+<input id="id" type="tel" placeholder="Numéro de téléphone" required>
+<input id="pass" type="password" placeholder="Mot de passe (6 caractères minimum)" minlength="6" required>
+<p id="err" aria-live="polite"></p>
+<button class="go" id="go">S’inscrire</button>
+</form>
+<footer><span id="q">Tu as déjà un compte ?</span> <button id="swap">Connexion</button></footer>
+<script>
+const $=s=>document.querySelector(s);
+let signup=true;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  const tel=b.dataset.t==='tel';
+  $('#id').type=tel?'tel':'email';$('#id').placeholder=tel?'Numéro de téléphone':'Adresse e-mail';$('#id').value='';
+});
+$('#swap').onclick=()=>{
+  signup=!signup;$('#err').textContent='';
+  $('#title').textContent=signup?'S’inscrire à Sentiktok':'Se connecter à Sentiktok';
+  $('#go').textContent=signup?'S’inscrire':'Se connecter';
+  $('#q').textContent=signup?'Tu as déjà un compte ?':'Tu n’as pas de compte ?';
+  $('#swap').textContent=signup?'Connexion':'S’inscrire';
+  $('#user').hidden=!signup;$('#user').required=signup;
+};
+async function hash(t){
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const id=$('#id').value.trim().toLowerCase(), h=await hash(id+':'+$('#pass').value);
+    const all=JSON.parse(localStorage.getItem('sentiktok-comptes'))||{};
+    let name;
+    if(signup){
+      if(all[id]){$('#err').textContent='Ce compte existe déjà. Connecte-toi.';return}
+      name=$('#user').value.trim().replace(/\s+/g,'.');
+      all[id]={name,h};localStorage.setItem('sentiktok-comptes',JSON.stringify(all));
+    }else{
+      if(all[id]?.h!==h){$('#err').textContent='Identifiant ou mot de passe incorrect.';return}
+      name=all[id].name;
+    }
+    localStorage.setItem('sentiktok-session',name);
+    location.href='index.html';
+  }catch(x){$('#err').textContent='Impossible d’enregistrer sur ce navigateur.'}
+};
+</script>
+</body>
+</html>
