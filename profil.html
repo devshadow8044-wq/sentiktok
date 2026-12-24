@@ -68,17 +68,8 @@ nav img{display:block;width:24px;height:24px;margin:0 auto 2px}
 nav button:nth-child(5):not(.plus),nav button:not(.plus):active{color:#ff8a1f}nav button:nth-child(5) img,nav button:active img{filter:invert(62%) sepia(88%) saturate(1800%) hue-rotate(350deg) brightness(102%)}
 button:active{color:#ff8a1f}
 </style>
-<style>
-#load{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center;animation:bye .2s .7s forwards}
-#load i{width:16px;height:16px;border-radius:50%;background:#ff8a1f;animation:swapA .6s ease-in-out infinite alternate}
-#load i+i{background:#7b4dff;animation-name:swapB}
-@keyframes swapA{to{transform:translateX(16px)}}@keyframes swapB{to{transform:translateX(-16px)}}
-@keyframes bye{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#load{display:none}}
-</style>
 </head>
 <body>
-<div id="load" aria-hidden="true"><i></i><i></i></div>
 <div id="app">
 <section id="me">
 <div class="top"><span></span><span role="button">Déconnexion</span></div>
@@ -92,7 +83,7 @@ button:active{color:#ff8a1f}
 <nav>
 <button onclick="location.href='index.html'"><span><img src="icons/accueil.png" alt=""></span>Accueil</button><button onclick="location.href='decouvrir.html'"><span><img src="icons/decouvrir.png" alt=""></span>Découvrir</button>
 <button class="plus" onclick="location.href='index.html'" aria-label="Publier une vidéo">+</button>
-<button><span><img src="icons/messages.png" alt=""></span>Messages</button><button id="profil"><span><img src="icons/compte.png" alt=""></span>Moi</button>
+<button onclick="location.href='messages.html'"><span><img src="icons/messages.png" alt=""></span>Messages</button><button id="profil"><span><img src="icons/compte.png" alt=""></span>Moi</button>
 </nav>
 </div>
 <script>
