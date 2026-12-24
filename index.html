@@ -70,6 +70,8 @@ header b{display:none}
 .side{gap:12px}.side button span{width:44px;height:44px}
 #sheet{animation:up .25s}@keyframes up{from{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.burst{display:none}}
+.side .follow.gone{opacity:0;transform:scale(0);transition:.35s}
+.paused::before{content:"▶";position:absolute;inset:0;width:auto;height:auto;background:none;display:grid;place-items:center;z-index:1;font-size:72px;color:#fffa;pointer-events:none;animation:pop .25s}
 </style>
 </head>
 <body>
@@ -96,7 +98,7 @@ let current;
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
 const seen=new IntersectionObserver(es=>es.forEach(e=>{
   const v=e.target.querySelector('video');
-  if(v) e.isIntersecting?v.play().catch(()=>{}):v.pause();
+  if(v) e.target.classList.remove('paused'), e.isIntersecting?v.play().catch(()=>{}):v.pause();
 }),{threshold:.6});
 
 function post({user,caption,color,src,pic,id},first){
@@ -114,29 +116,34 @@ function post({user,caption,color,src,pic,id},first){
   const like=p.querySelector('.like'), comments=[];
   const toggle=()=>{const on=like.classList.toggle('liked');like.querySelector('i').textContent=on?1:0};
   like.onclick=toggle;
-  let last=0;
+  let last=0,timer;
   p.addEventListener('pointerup',e=>{
     if(e.target.closest('button'))return;
     const now=Date.now();
     if(now-last<300){
+      clearTimeout(timer);
       if(!like.classList.contains('liked'))toggle();
       const r=p.getBoundingClientRect(),h=document.createElement('div');
       h.className='burst';h.textContent='♥';
       h.style.left=e.clientX-r.left+'px';h.style.top=e.clientY-r.top+'px';
       h.style.setProperty('--a',Math.random()*40-20+'deg');
       p.append(h);setTimeout(()=>h.remove(),900);save();
+    }else{
+      timer=setTimeout(()=>{const v=p.querySelector('video');if(!v)return;
+        if(v.paused){v.play().catch(()=>{});p.classList.remove('paused')}else{v.pause();p.classList.add('paused')}},300);
     }
     last=now;
   });
   const fav=p.querySelector('.fav');
   fav.onclick=()=>{const on=fav.classList.toggle('saved');fav.setAttribute('aria-pressed',on);toast(on?'Ajouté aux favoris':'Retiré des favoris')};
   const follow=p.querySelector('.follow');
-  follow.onclick=()=>{const on=follow.classList.toggle('done');follow.textContent=on?'✓':'+';toast(on?'Abonné':'Désabonné')};
+  follow.onclick=()=>{follow.classList.add('done');follow.textContent='✓';follow.disabled=true;toast('Abonné');
+    setTimeout(()=>follow.classList.add('gone'),700);setTimeout(()=>follow.remove(),1100)};
   p.querySelector('.more').onclick=()=>toast('Options bientôt disponibles');
   p.querySelector('.com').onclick=e=>{current={comments,count:e.currentTarget.querySelector('i')};show();$('#sheet').style.display='flex'};
   p.querySelector('.share').onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>toast('Lien copié'),()=>toast('Copie impossible'));
   const v=p.querySelector('video');
-  if(v){v.src=src;v.onclick=()=>v.muted=!v.muted}else{p.querySelector('.photo').src=pic;p.dataset.id=id}
+  if(v){v.src=src;}else{p.querySelector('.photo').src=pic;p.dataset.id=id}
   $('#empty')?.remove();
   first?feed.prepend(p):feed.append(p);
   seen.observe(p);
@@ -162,6 +169,7 @@ try{for(const x of JSON.parse(localStorage.getItem('sentiktok'))||[]){
   const p=[...document.querySelectorAll('.post')].find(p=>p.dataset.id==x.id);
   if(!p)continue;if(x.liked){p.querySelector('.like').classList.add('liked');p.querySelector('.like i').textContent=1}
   if(x.saved)p.querySelector('.fav').classList.add('saved')}}catch(e){}
+document.addEventListener('pointerdown',()=>feed.querySelectorAll('video').forEach(v=>v.muted=false));
 </script>
 </body>
 </html>
