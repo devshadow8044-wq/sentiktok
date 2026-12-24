@@ -105,6 +105,12 @@ header{padding-right:44px}
 #form{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid #eee}
 .box{flex:1;display:flex;align-items:center;gap:8px;background:#f1f1f2;border-radius:24px;padding:0 12px;font-size:20px}
 #form .box input{flex:1;min-width:0;background:none;color:#161616;padding:11px 0;outline:0}.box button{font-size:22px}
+.sug{display:block;padding:14px 16px 10px;border-bottom:1px solid #eee;color:#161616;text-decoration:none;font-size:14px}.sug b{color:#2b5db9}
+.chead #close{top:8px}#list li.rep{padding-left:46px}#list li.rep .mini{flex-basis:26px;height:26px}
+.more-r{display:block;margin:0 0 6px 46px;color:#777;font-size:13px;font-weight:600}
+.ch{text-align:center}.ch span,.ch small{display:block}.del{display:block;color:#fe2c55;margin-top:6px;font-weight:700}
+#list li{user-select:none}
+#emos{display:none;justify-content:space-between;padding:8px 12px;border-top:1px solid #eee}#emos.open{display:flex}#emos button{font-size:24px}
 </style>
 </head>
 <body>
@@ -118,8 +124,8 @@ header{padding-right:44px}
 </nav>
 <input type="file" id="file" accept="video/*" hidden>
 <section id="sheet">
-<div class="chead"><b id="ctitle">0 commentaire</b><button id="close" aria-label="Fermer">✕</button></div>
-<ul id="list"></ul>
+<a class="sug" href="recherche.html">Rechercher : <b>vidéos similaires</b> ⌕</a><div class="chead"><b id="ctitle">0 commentaire</b><button id="close" aria-label="Fermer">✕</button></div>
+<ul id="list"></ul><div id="emos"></div>
 <form id="form"><i class="mini"></i><div class="box"><input id="text" placeholder="Ajouter un commentaire..." autocomplete="off">
 <label aria-label="Ajouter une image">🖼<input type="file" id="cimg" accept="image/*" hidden></label><button type="button" id="emo" aria-label="Emoji">☺</button><button type="button" id="at" aria-label="Mentionner">@</button></div></form>
 </section>
@@ -197,22 +203,46 @@ function post({user,caption,color,src,pic,id},first){
   seen.observe(p);
   return p;
 }
-function heart(c){const b=document.createElement('button');b.className='ch'+(c.liked?' on':'');b.textContent=(c.liked?'♥ 1':'♡');
-  b.onclick=()=>{c.liked=!c.liked;show()};return b}
+let replyTo=null;
+function heart(c){const b=document.createElement('button');b.className='ch'+(c.liked?' on':'');
+  b.innerHTML=c.liked?'<span>♥</span><small>1</small>':'<span>♡</span>';b.onclick=()=>{c.liked=!c.liked;show()};return b}
+function item(c,list,root){
+  const li=document.createElement('li');
+  li.innerHTML='<i class="mini"></i><div><small></small><p></p><small>À l’instant <button type="button">Répondre</button></small></div>';
+  li.querySelector('small').textContent=me;li.querySelector('p').textContent=c.t;
+  if(c.img){const m=document.createElement('img');m.src=c.img;li.querySelector('p').append(m)}
+  li.querySelector('button').onclick=()=>{replyTo=root;$('#text').placeholder='Répondre à '+me;$('#text').focus()};
+  li.append(heart(c));
+  let hold;const stop=()=>clearTimeout(hold);
+  li.onpointerdown=e=>{if(e.target.closest('button'))return;hold=setTimeout(()=>{
+    const d=document.createElement('button');d.className='del';d.textContent='Supprimer';
+    d.onclick=()=>{list.splice(list.indexOf(c),1);show()};li.querySelector('div').append(d)},600)};
+  li.onpointerup=li.onpointercancel=li.onpointerleave=stop;
+  return li;
+}
 function show(){
-  const n=current.comments.length;$('#ctitle').textContent=n+(n>1?' commentaires':' commentaire');current.count.textContent=n;
-  $('#list').replaceChildren(...current.comments.map(c=>{
-    const li=document.createElement('li');li.innerHTML='<i class="mini"></i><div><small></small><p></p><small>À l’instant <button type="button">Répondre</button></small></div>';
-    li.querySelector('small').textContent=me;li.querySelector('p').textContent=c.t;
-    if(c.img){const m=document.createElement('img');m.src=c.img;li.querySelector('p').append(m)}
-    li.querySelector('button').onclick=()=>{$('#text').value='@'+me+' ';$('#text').focus()};
-    li.append(heart(c));return li}));
+  const all=current.comments, n=all.reduce((t,c)=>t+1+(c.replies?.length||0),0);
+  $('#ctitle').textContent=n+(n>1?' commentaires':' commentaire');current.count.textContent=n;
+  const out=[];
+  for(const c of all){
+    out.push(item(c,all,c));
+    const r=c.replies||[];if(!r.length)continue;
+    const t=document.createElement('button');t.type='button';t.className='more-r';
+    t.textContent=c.open?'—— Masquer':'—— Afficher '+r.length+(r.length>1?' réponses ⌄':' réponse ⌄');
+    t.onclick=()=>{c.open=!c.open;show()};out.push(t);
+    if(c.open)for(const x of r){const li=item(x,r,c);li.className='rep';out.push(li)}
+  }
+  $('#list').replaceChildren(...out);
   if(!n)$('#list').textContent='Sois le premier à commenter.';
 }
-function add(c){current.comments.push(c);show()}
+function add(c){
+  if(replyTo&&current.comments.includes(replyTo)){(replyTo.replies||=[]).push(c);replyTo.open=true}else current.comments.push(c);
+  replyTo=null;$('#text').placeholder='Ajouter un commentaire...';show();
+}
 $('#form').onsubmit=e=>{e.preventDefault();const t=$('#text').value.trim();if(!t)return;$('#text').value='';add({t})};
 $('#cimg').onchange=e=>{const f=e.target.files[0];if(f)add({t:'',img:URL.createObjectURL(f)});e.target.value=''};
-$('#emo').onclick=()=>{$('#text').value+='😂';$('#text').focus()};
+for(const x of ['😂','🤣','❤️','😍','😭','😳','🔥','👏','🙏']){const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>$('#text').value+=x;$('#emos').append(b)}
+$('#emo').onclick=()=>$('#emos').classList.toggle('open');
 $('#at').onclick=()=>{$('#text').value+='@';$('#text').focus()};
 $('#close').onclick=()=>$('#sheet').style.display='none';
 let files=[],kind='',effect='none';
