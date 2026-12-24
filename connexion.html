@@ -24,6 +24,7 @@ footer button{background:none;border:0;color:#fe2c55;font-weight:700;font-size:1
 <a href="index.html" aria-label="Fermer">×</a>
 <h1 id="title">S’inscrire à Sentiktok</h1>
 <p class="sub">Crée un profil pour aimer, commenter, suivre et publier.</p>
+<div class="tabs"><button type="button" class="on" id="t1">S’inscrire</button><button type="button" id="t2">Connexion</button></div>
 <form id="f">
 <input id="user" placeholder="Nom d’utilisateur" autocomplete="username" minlength="3" required>
 <input id="id" type="email" placeholder="Adresse e-mail" required>
@@ -37,7 +38,10 @@ footer button{background:none;border:0;color:#fe2c55;font-weight:700;font-size:1
 <script>
 const $=s=>document.querySelector(s);
 let signup=true;
+$('#t1').onclick=()=>{if(!signup)$('#swap').click()};
+$('#t2').onclick=()=>{if(signup)$('#swap').click()};
 $('#swap').onclick=()=>{
+  $('#t1').classList.toggle('on',!signup);$('#t2').classList.toggle('on',signup);
   signup=!signup;$('#err').textContent='';
   $('#title').textContent=signup?'S’inscrire à Sentiktok':'Se connecter à Sentiktok';
   $('#go').textContent=signup?'S’inscrire':'Se connecter';
