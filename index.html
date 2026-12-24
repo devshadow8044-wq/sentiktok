@@ -78,18 +78,16 @@ button:focus:not(:focus-visible),label:focus:not(:focus-visible){outline:none}
 nav img{display:block;width:24px;height:24px;margin:0 auto 2px}nav img{filter:invert(1)}
 nav button:nth-child(1):not(.plus),nav button:not(.plus):active{color:#ff8a1f}nav button:nth-child(1) img,nav button:active img{filter:invert(62%) sepia(88%) saturate(1800%) hue-rotate(350deg) brightness(102%)}
 button:active{color:#ff8a1f}
-</style>
-<style>
-#load{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center;animation:bye .2s .7s forwards}
-#load i{width:16px;height:16px;border-radius:50%;background:#ff8a1f;animation:swapA .6s ease-in-out infinite alternate}
-#load i+i{background:#7b4dff;animation-name:swapB}
-@keyframes swapA{to{transform:translateX(16px)}}@keyframes swapB{to{transform:translateX(-16px)}}
-@keyframes bye{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#load{display:none}}
+.side{gap:10px;right:6px;bottom:10px;font-size:12px}
+.side button span{width:36px;height:36px;margin:0 auto;background:none;border:0;backdrop-filter:none;font-size:22px;filter:drop-shadow(0 1px 2px #000a)}
+.side svg{width:30px;height:30px}
+.side i{display:block;font-style:normal;font-weight:800;text-shadow:0 1px 3px #000}
+.side .liked span,.side .saved span{background:none}.side .liked svg{fill:#fe2c55;stroke:#fe2c55}.side .saved svg{fill:#ffc531;stroke:#ffc531}
+.who{margin-bottom:6px}.who i{width:42px;height:42px}.side .follow{left:11px;bottom:-9px;width:20px;height:20px;font-size:16px;line-height:18px}
+.disc{width:36px;height:36px;border-width:7px;font-size:12px}
 </style>
 </head>
 <body>
-<div id="load" aria-hidden="true"><i></i><i></i></div>
 <div id="app">
 <header><b>Sentiktok</b><button>Amis</button><button>Abonnements</button><button class="on">Pour toi</button></header>
 <main id="feed"></main>
