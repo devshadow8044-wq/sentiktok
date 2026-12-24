@@ -19,37 +19,24 @@ input{width:100%;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:
 footer{margin:auto -28px 0;padding:18px;text-align:center;border-top:1px solid #eee;background:#fafafa}
 footer button{background:none;border:0;color:#fe2c55;font-weight:700;font-size:15px}
 </style>
-<style>
-#load{position:fixed;inset:0;z-index:99;background:#fff;display:flex;align-items:center;justify-content:center;animation:bye .2s .7s forwards}
-#load i{width:16px;height:16px;border-radius:50%;background:#ff8a1f;animation:swapA .6s ease-in-out infinite alternate}
-#load i+i{background:#7b4dff;animation-name:swapB}
-@keyframes swapA{to{transform:translateX(16px)}}@keyframes swapB{to{transform:translateX(-16px)}}
-@keyframes bye{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#load{display:none}}
-</style>
 </head>
 <body>
-<div id="load" aria-hidden="true"><i></i><i></i></div>
 <a href="index.html" aria-label="Fermer">×</a>
 <h1 id="title">S’inscrire à Sentiktok</h1>
 <p class="sub">Crée un profil pour aimer, commenter, suivre et publier.</p>
-<div class="tabs"><button type="button" class="on" data-t="tel">Téléphone</button><button type="button" data-t="email">E-mail</button></div>
 <form id="f">
 <input id="user" placeholder="Nom d’utilisateur" autocomplete="username" minlength="3" required>
-<input id="id" type="tel" placeholder="Numéro de téléphone" required>
+<input id="id" type="email" placeholder="Adresse e-mail" required>
 <input id="pass" type="password" placeholder="Mot de passe (6 caractères minimum)" minlength="6" required>
 <p id="err" aria-live="polite"></p>
 <button class="go" id="go">S’inscrire</button>
 </form>
 <footer><span id="q">Tu as déjà un compte ?</span> <button id="swap">Connexion</button></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="serveur.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 let signup=true;
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  const tel=b.dataset.t==='tel';
-  $('#id').type=tel?'tel':'email';$('#id').placeholder=tel?'Numéro de téléphone':'Adresse e-mail';$('#id').value='';
-});
 $('#swap').onclick=()=>{
   signup=!signup;$('#err').textContent='';
   $('#title').textContent=signup?'S’inscrire à Sentiktok':'Se connecter à Sentiktok';
@@ -58,27 +45,14 @@ $('#swap').onclick=()=>{
   $('#swap').textContent=signup?'Connexion':'S’inscrire';
   $('#user').hidden=!signup;$('#user').required=signup;
 };
-async function hash(t){
-  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
-  return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
-}
 $('#f').onsubmit=async e=>{
-  e.preventDefault();
-  try{
-    const id=$('#id').value.trim().toLowerCase(), h=await hash(id+':'+$('#pass').value);
-    const all=JSON.parse(localStorage.getItem('sentiktok-comptes'))||{};
-    let name;
-    if(signup){
-      if(all[id]){$('#err').textContent='Ce compte existe déjà. Connecte-toi.';return}
-      name=$('#user').value.trim().replace(/\s+/g,'.');
-      all[id]={name,h};localStorage.setItem('sentiktok-comptes',JSON.stringify(all));
-    }else{
-      if(all[id]?.h!==h){$('#err').textContent='Identifiant ou mot de passe incorrect.';return}
-      name=all[id].name;
-    }
-    localStorage.setItem('sentiktok-session',name);
-    location.href='index.html';
-  }catch(x){$('#err').textContent='Impossible d’enregistrer sur ce navigateur.'}
+  e.preventDefault();$('#err').textContent='';$('#go').disabled=true;
+  const email=$('#id').value.trim(),password=$('#pass').value,username=$('#user').value.trim().toLowerCase().replace(/\s+/g,'.');
+  const {data,error}=signup?await sb.auth.signUp({email,password,options:{data:{username}}}):await sb.auth.signInWithPassword({email,password});
+  $('#go').disabled=false;
+  if(error){$('#err').textContent=/Database/.test(error.message)?'Ce nom d’utilisateur est déjà pris.':/already/.test(error.message)?'Ce compte existe déjà.':/Invalid login/.test(error.message)?'E-mail ou mot de passe incorrect.':error.message;return}
+  if(!data.session){$('#err').textContent='Confirme ton e-mail, puis connecte-toi.';return}
+  localStorage.setItem('sentiktok-session',data.user.user_metadata.username);location.href='index.html';
 };
 </script>
 </body>
