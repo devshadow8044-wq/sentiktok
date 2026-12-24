@@ -203,7 +203,7 @@ const gal=$('#file');gal.accept='image/*,video/*';gal.multiple=true;
 function media(f){if(f.thumb){const i=document.createElement('img');i.src=f.thumb;i.style.filter=effect;return i}const m=document.createElement(f.file.type.startsWith('video')?'video':'img');m.src=f.url;m.muted=true;m.playsInline=true;m.style.filter=effect;return m}
 function draw(){
   const add=document.createElement('button');add.textContent='+ Galerie';add.onclick=()=>gal.click();
-  $('#media').replaceChildren(add,...files.filter(f=>f.file.type.startsWith(kind)).map(f=>{
+  $('#media').replaceChildren(...(window.Capacitor?.Plugins?.Gallery?[]:[add]),...files.filter(f=>f.file.type.startsWith(kind)).map(f=>{
     const b=document.createElement('button');b.append(media(f));b.classList.toggle('sel',picked.has(f));
     b.onclick=()=>{if(!$('#multi').checked){publish([f]);return}picked.has(f)?picked.delete(f):picked.add(f);draw()};
     return b}));
