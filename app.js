@@ -105,6 +105,8 @@ function post(v,saved){
   const a=el('article'),u=v.profiles,head=el('div','','ph'),m=el(isImg(v.url)?'img':'video');
   head.append(avatar(u),el('b',u.username+(u.verified?' ✔':'')));
   if(v.user_id!==me&&!friends.has(v.user_id)){const f=el('button','Suivre');f.onclick=async()=>{const {error}=await sb.from('follows').insert({target_id:v.user_id});if(!error){friends.add(v.user_id);f.remove()}};head.append(f)}
+  if(v.user_id===me){const d=el('button','Supprimer');d.onclick=async()=>{if(!confirm('Supprimer cette publication ?'))return;
+    const {error}=await sb.from('videos').delete().eq('id',v.id);if(error)alert(error.message);else a.remove()};head.append(d)}
   m.src=v.url;m.className='media';if(m.tagName==='VIDEO'){m.muted=m.loop=m.playsInline=true;m.onclick=()=>m.muted=!m.muted;watch.observe(m)}
   const bar=el('div','','acts'),btn=(d,label,n)=>{const b=el('button');b.innerHTML=icon(d);b.append(el('span',n));b.setAttribute('aria-label',label);bar.append(b);return b};
   let likes=v.likes.length,liked=v.likes.some(l=>l.user_id===me),count=v.comments[0].count,kept=saved.has(v.id);
