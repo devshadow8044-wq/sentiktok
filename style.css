@@ -65,3 +65,28 @@ body.reels{background:#000!important;color:#fff!important}
 .reels .coms::before{content:"Commentaires (touche la vidéo pour fermer)";display:block;font-size:12px;color:#888;margin-bottom:8px}
 .reels nav{left:0;right:0;bottom:0;border-radius:0;background:#0b0f14;box-shadow:none}.reels nav button{color:#fff}.reels nav .on{background:#23282f!important}
 .reels nav [data-p="videos"].on svg{fill:#fff;stroke:#fff}.reels nav [data-p="videos"].on svg path{stroke:#23282f}
+
+/* Accueil en couleurs */
+.reels .stage{display:contents}
+body[data-page="accueil"]{background:linear-gradient(160deg,#f3e8ff,#e0f7ff 45%,#ffe8f3)!important;background-attachment:fixed!important}
+body[data-page="accueil"] header{background:linear-gradient(90deg,#7b2ff7,#00b4e6,#ff3d8b);border:0}
+body[data-page="accueil"] header h1{-webkit-text-fill-color:#fff;color:#fff}
+body[data-page="accueil"] header label,body[data-page="accueil"] #bell{color:#fff}
+.search{display:flex;align-items:center;gap:8px;margin:12px;padding:0 14px;background:#fff;border-radius:28px;box-shadow:0 4px 16px #7b2ff733;color:#7b2ff7;flex:0 0 auto}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;padding:13px 0;font-size:15px}
+body[data-page="accueil"] article{background:#fff;margin:0 10px 14px;border-radius:22px;overflow:hidden;box-shadow:0 6px 20px #0001;flex:0 0 auto}
+body[data-page="accueil"] .stage{position:relative;background:#111;min-height:430px;display:flex;align-items:center}
+body[data-page="accueil"] .stage .media{width:100%;max-height:75vh;object-fit:contain}
+body[data-page="accueil"] .acts{position:absolute;right:8px;bottom:12px;flex-direction:column;align-items:center;gap:12px;padding:0}
+body[data-page="accueil"] .acts button{flex-direction:column;gap:3px;margin:0;color:#fff;font-size:11px;text-shadow:0 1px 3px #000}
+body[data-page="accueil"] .acts svg{width:42px;height:42px;padding:9px;border-radius:50%;stroke:#fff;background:#ff3d8b}
+body[data-page="accueil"] .acts button:nth-child(2) svg{background:#00a9e0}
+body[data-page="accueil"] .acts button:nth-child(3) svg{background:#12b76a}
+body[data-page="accueil"] .acts button:nth-child(4) svg{background:#8b3dff}
+body[data-page="accueil"] .acts button:nth-child(5) svg{background:#f59e0b}
+body[data-page="accueil"] .acts .red svg{background:#fff;fill:#ff1f5a;stroke:#ff1f5a}
+body[data-page="accueil"] .acts .full svg{background:#fff;fill:#f59e0b;stroke:#f59e0b}
+.acts button:has(span:empty)::after{content:attr(aria-label)}
+body[data-page="accueil"] .cap{padding:12px 16px}
+body[data-page="accueil"] nav .on{background:linear-gradient(135deg,#7b2ff7,#ff3d8b)!important;color:#fff}
+body[data-page="accueil"] nav [data-p="accueil"].on svg{fill:#fff;stroke:#fff}
