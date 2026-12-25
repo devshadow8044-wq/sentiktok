@@ -127,7 +127,7 @@ function post(v,saved){
   f.onsubmit=async e=>{e.preventDefault();const body=inp.value.trim();if(!body)return;const {error}=await sb.from('comments').insert({video_id:v.id,body});
     if(!error){inp.value='';com.lastChild.textContent=short(++count);load()}};
   const cap=el('p','','cap');cap.append(el('b',u.username+' '),v.caption||'',el('small',new Date(v.created_at).toLocaleDateString('fr',{day:'numeric',month:'long'})));
-  m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
+  m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);a.dataset.uid=v.user_id;const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
 $('#post').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!me)return;
   const caption=prompt('Légende (facultatif)')||'',url=await upload(file);if(!url)return;
   const {error}=await sb.from('videos').insert({url,caption});if(error)alert(error.message);else feed()};
@@ -169,7 +169,5 @@ if(PAGE==='accueil'){
   const bar=el('div','','search');
   bar.innerHTML=icon('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')+'<input type="search" placeholder="Rechercher une personne ou une publication" aria-label="Rechercher">';
   const box=document.getElementById('feed');box.before(bar);
-  const filter=()=>{const t=bar.querySelector('input').value.trim().toLowerCase();
-    box.querySelectorAll('article').forEach(a=>a.hidden=!a.querySelector('.ph b').textContent.concat(' ',a.querySelector('.cap').textContent).toLowerCase().includes(t))};
-  bar.querySelector('input').oninput=filter;new MutationObserver(filter).observe(box,{childList:true});
+
 }
