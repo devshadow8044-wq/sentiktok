@@ -14,7 +14,7 @@ header{display:flex;justify-content:space-between;align-items:center}h1{font-siz
 .m.me{align-self:flex-end;background:linear-gradient(135deg,#b14bff,#0099dd)}
 form{display:flex;gap:8px;margin-top:10px}input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;font-size:16px;background:#ffffff1a;color:#fff}
 .page{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
-nav{display:flex;justify-content:space-around;margin-top:10px}nav button{font-size:14px;padding:10px 12px}nav .on{background:linear-gradient(135deg,#b14bff,#00d9ff)}
+
 .row{display:flex;align-items:center;gap:10px;background:#ffffff0f;border-radius:16px;padding:10px;flex:0 0 auto;text-align:left}.row span{flex:1;min-width:0;overflow-wrap:anywhere}
 .av{flex:0 0 46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#b14bff,#00d9ff) center/cover;display:grid;place-items:center;font-weight:800}
 .av.on{box-shadow:0 0 0 3px #2dff9a}.big{width:110px;height:110px;flex:none;align-self:center;font-size:40px;cursor:pointer}
@@ -28,12 +28,12 @@ header label{font-size:34px;line-height:1;cursor:pointer}button,a{background:#f1
 #dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#ff3040}
 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #amis,#messages,#compte,#chat{padding:14px}#find{width:auto;height:auto;margin:10px 16px;padding:12px;border-radius:14px;font-size:15px;color:#fff;box-shadow:none}#st{margin:0;font-size:13px}
-#home{gap:0}#home>*{flex:0 0 auto}#now{padding:0 12px}.row{background:#f6f6f8}input{background:#f1f1f4;color:#111}.m{background:#f1f1f4}.m.me,.go,#find,nav .go{color:#fff}
+#home{gap:0}#home>*{flex:0 0 auto}#now{padding:0 12px}.row{background:#f6f6f8}input{background:#f1f1f4;color:#111}.m{background:#f1f1f4}.m.me,.go,#find{color:#fff}
 #feed{padding-bottom:90px}article{border-top:1px solid #eee;margin-top:8px}.ph{display:flex;align-items:center;gap:10px;padding:10px 14px}.ph b{flex:1}.ph .av{flex-basis:34px;height:34px}
 .media{display:block;width:100%;max-height:75vh;object-fit:cover;background:#000}.acts{display:flex;gap:14px;padding:10px 14px}.acts button{background:none;padding:0;font-weight:700;display:flex;gap:5px;align-items:center}
 .acts .end{margin-left:auto}.red svg{fill:#ff3040;stroke:#ff3040}.full svg{fill:currentColor}.cap{padding:0 14px 10px}.cap small{display:block;color:#888;margin-top:4px}.coms{padding:0 14px 12px}.coms p{margin-bottom:6px}
-nav{position:fixed;left:14px;right:14px;bottom:12px;max-width:432px;margin:auto;background:#fff;border-radius:40px;padding:6px;box-shadow:0 4px 20px #0003;z-index:5}
-nav button{background:none;padding:10px 18px;border-radius:30px;position:relative}nav .on{background:#eee!important}#badge{position:absolute;top:2px;right:8px;font-size:11px;color:#ff3040}
+
+#badge{position:absolute;top:2px;right:8px;font-size:11px;color:#ff3040}
 #amis,#messages,#compte{padding-bottom:90px}
 #auth{display:flex;flex-direction:column;gap:12px;text-align:center}#auth input{flex:none;width:100%}.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .on{background:#111;color:#fff}#err{color:#c8102e;font-size:14px}
 header{padding:14px 18px;border:0;border-bottom:1px solid #e6e6e6}
@@ -43,11 +43,11 @@ header label{font-weight:200;font-size:42px;width:30px}header svg{width:32px;hei
 .acts{gap:20px;padding:12px 18px;font-size:15px}.acts svg{width:30px;height:30px}
 .ph button{background:none;border:1px solid #ccc;border-radius:10px;padding:6px 20px;font-weight:700}
 .cap{padding:0 18px 10px;font-size:15px}
-nav{left:12px;right:12px;bottom:16px;height:62px;align-items:center;justify-content:space-between}
-nav button{flex:1;height:50px;padding:0}nav button svg{width:29px;height:29px}
-nav .on{background:#f0f0f2!important}nav [data-p="accueil"].on svg{fill:#000;stroke:#000}
+
+
+
 .prof{display:inline-block;width:32px;height:32px;border-radius:50%;background:#e4e6eb;overflow:hidden;vertical-align:middle}
-nav .prof svg{width:32px;height:32px;fill:#8a8d94;stroke:none}
+
 #onlyf{display:none}
 body.reels{background:#000!important;color:#fff!important}
 .reels header{position:fixed;top:0;left:0;right:0;max-width:460px;margin:auto;z-index:4;border:0;justify-content:flex-start;gap:18px;text-shadow:0 1px 4px #000}
@@ -63,10 +63,10 @@ body.reels{background:#000!important;color:#fff!important}
 .reels .coms{position:absolute;left:0;right:0;bottom:0;max-height:60%;overflow:auto;z-index:3;background:#fff;color:#111;border-radius:16px 16px 0 0;padding:14px}
 .coms form{margin-top:8px}
 .reels .coms::before{content:"Commentaires (touche la vidéo pour fermer)";display:block;font-size:12px;color:#888;margin-bottom:8px}
-.reels nav{left:0;right:0;bottom:0;border-radius:0;background:#0b0f14;box-shadow:none}.reels nav button{color:#fff}.reels nav .on{background:#23282f!important}
-.reels nav [data-p="videos"].on svg{fill:#fff;stroke:#fff}.reels nav [data-p="videos"].on svg path{stroke:#23282f}
 
-/* Accueil en couleurs */
+
+
+
 .reels .stage{display:contents}
 body[data-page="accueil"]{background:linear-gradient(160deg,#f3e8ff,#e0f7ff 45%,#ffe8f3)!important;background-attachment:fixed!important}
 body[data-page="accueil"] header{background:linear-gradient(90deg,#7b2ff7,#00b4e6,#ff3d8b);border:0}
@@ -88,10 +88,10 @@ body[data-page="accueil"] .acts .red svg{background:#fff;fill:#ff1f5a;stroke:#ff
 body[data-page="accueil"] .acts .full svg{background:#fff;fill:#f59e0b;stroke:#f59e0b}
 .acts button:has(span:empty)::after{content:attr(aria-label)}
 body[data-page="accueil"] .cap{padding:12px 16px}
-body[data-page="accueil"] nav .on{background:linear-gradient(135deg,#7b2ff7,#ff3d8b)!important;color:#fff}
-body[data-page="accueil"] nav [data-p="accueil"].on svg{fill:#fff;stroke:#fff}
 
-/* Accueil plein écran (couleurs SenChat) */
+
+
+
 body.tok[data-page="accueil"]{background:#000!important;color:#fff!important}
 body.tok header{position:fixed;top:0;left:0;right:0;max-width:460px;margin:auto;z-index:4;background:none!important;justify-content:center}
 .toptabs{display:flex;gap:16px}body.tok .toptabs button{background:none;color:#ffffffaa;font-weight:700;font-size:17px;padding:4px 0;border-radius:0;border-bottom:3px solid transparent;text-shadow:0 1px 4px #000}
@@ -115,25 +115,32 @@ body.tok .ph button{background:#0006;color:#fff}
 body.tok .cap{position:absolute;left:0;right:70px;bottom:76px;z-index:2;padding:0 14px;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.tok .cap b,body.tok .cap small{display:none}
 body.tok .coms{position:absolute;left:0;right:0;bottom:0;max-height:65%;overflow:auto;z-index:3;background:#fff;color:#111;border-radius:18px 18px 0 0;padding:14px}
-body.tok nav{left:0;right:0;bottom:0;border-radius:0;background:#0d0820;box-shadow:none}
-body.tok[data-page="accueil"] nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:none!important;fill:#fff}
-body.tok nav button svg{width:25px;height:25px;stroke:#fff}body.tok nav small{font-size:10px}
-body.tok nav [data-p="accueil"] small{color:#00d9ff}body.tok[data-page="accueil"] nav [data-p="accueil"].on svg{fill:#00d9ff;stroke:#00d9ff}
-body.tok[data-page="accueil"] nav .pub{flex:0 0 52px;height:34px;border-radius:11px;background:#fff!important;color:#111;font-size:26px;box-shadow:-4px 0 0 #00d9ff,4px 0 0 #ff3d8b}
+
+
+
+
+
 body[data-page="accueil"] .acts button.full svg{background:#fff;fill:#f59e0b;stroke:#f59e0b}
 
-/* Barre du bas : 4 boutons bien répartis */
-body nav.bas{left:0;right:0;bottom:0;max-width:460px;height:64px;padding:4px 6px;border-radius:0;background:#0d0820!important;box-shadow:none}
-body nav.bas button,body[data-page] nav.bas button,body[data-page] nav.bas .on{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none!important;color:#fff;opacity:.6;padding:0}
-body[data-page] nav.bas .on,body nav.bas [data-p="pub"]{opacity:1}
-body nav.bas button svg,body[data-page] nav.bas button.on svg{width:25px;height:25px;stroke:#fff;fill:none}
-nav.bas small{font-size:11px;font-weight:600}
+
+
+
+
+
+
 .plus4{display:grid;place-items:center;width:52px;height:36px;border-radius:12px;background:linear-gradient(135deg,#7b2ff7,#ff3d8b);color:#fff;font-size:28px;line-height:1}
 .friends{display:block;text-align:center}
-/* Actions : même couleur, alignées */
+
 body.tok .acts{right:8px;bottom:82px;width:54px;align-items:center;gap:14px}
 body.tok .acts button,body[data-page="accueil"] .acts button{width:54px;font-size:11px;font-weight:700}
 body.tok .acts button svg,body[data-page="accueil"] .acts button svg{width:32px;height:32px;padding:0;border-radius:0;background:none;fill:none;stroke:#fff;filter:drop-shadow(0 1px 3px #000)}
 body[data-page="accueil"] .acts button.red svg{background:none;fill:#ff3d5a;stroke:#ff3d5a}
 body[data-page="accueil"] .acts button.full svg{background:none;fill:#ffc531;stroke:#ffc531}
 body.tok .ph{bottom:108px}body.tok .cap{bottom:78px}
+
+body nav.bas{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:460px;margin:0 auto;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 0 env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(4,1fr);background:#0d0820}
+nav.bas button{position:relative;height:64px;min-width:0;margin:0;padding:0;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;color:#fff;opacity:.6}
+nav.bas button.on,nav.bas [data-p="pub"]{opacity:1}
+nav.bas svg{width:26px;height:26px;fill:none;stroke:#fff}
+nav.bas small{font-size:11px;font-weight:600;line-height:1}
+nav.bas #badge{position:absolute;top:6px;left:calc(50% + 8px);font-size:11px;color:#ff3d8b}
