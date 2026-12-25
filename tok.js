@@ -36,11 +36,4 @@ function decorate(){
   filter();
 }
 new MutationObserver(decorate).observe(feedBox,{childList:true});decorate();
-// barre du bas : Accueil, Amis, +, Messages, Moi
-const get=p=>nav.querySelector(`[data-p="${p}"]`);
-get('videos').remove();
-for(const [p,l] of [['accueil','Accueil'],['amis','Découvrir'],['messages','Messages'],['compte','Moi']]){const t=document.createElement('small');t.textContent=l;get(p).append(t)}
-const add=document.createElement('button');add.className='pub';add.textContent='+';add.setAttribute('aria-label','Publier');
-add.onclick=()=>me?one('#post').click():go('compte');
-get('messages').before(add);
 })();
