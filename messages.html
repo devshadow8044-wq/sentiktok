@@ -8,13 +8,14 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="messages">
-<section id="messages" class="page"><h2>Messages</h2><button id="find">Trouver un ami</button><p id="st" aria-live="polite"></p><div id="now"></div><div id="list" class="page"></div></section>
+<section id="messages" class="page"><h2>Discussion</h2><a class="friends" href="amis.html">Trouver des amis</a><button id="find">Trouver un ami</button><p id="st" aria-live="polite"></p><div id="now"></div><div id="list" class="page"></div></section>
 <section id="chat" hidden>
 <div class="bar"><button id="back" aria-label="Retour">‹</button><b id="who"></b><button id="next">Suivant</button><button id="block">Bloquer</button></div>
 <div id="msgs"></div><div id="emos"></div>
 <form id="f"><label aria-label="Envoyer une photo">📷<input type="file" id="photo" accept="image/*" hidden></label><input id="t" maxlength="2000" placeholder="Écris un message" autocomplete="off"><button>Envoyer</button></form>
 </section>
-<nav><button data-p="accueil" aria-label="Accueil" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button><button data-p="videos" aria-label="Vidéos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM10 8l6 4-6 4z"/></svg></button><button data-p="messages" aria-label="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18L12 21l-2-7zM10 14l11-9"/></svg><b id="badge"></b></button><button data-p="amis" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button><button data-p="compte" aria-label="Compte"><i class="prof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 22c1-10 15-10 16 0z"/></svg></i></button></nav>
+<nav class="bas"><button data-p="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><small>Accueil</small></button><button data-p="pub" aria-label="Publier"><span class="plus4">+</span></button><button data-p="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4z"/></svg><small>Discussion</small><b id="badge"></b></button><button data-p="compte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0"/></svg><small>Compte</small></button></nav>
+<input type="file" id="post" accept="image/*,video/*" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="serveur.js"></script>
 <script src="app.js"></script>
