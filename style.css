@@ -1,0 +1,67 @@
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;color:#f1edff;background:radial-gradient(circle at 15% 0,#3b1578,#0a0620 55%);height:100vh;height:100dvh;max-width:460px;margin:auto;display:flex;flex-direction:column;padding:14px}
+[hidden]{display:none!important}.go{background:linear-gradient(135deg,#b14bff,#00d9ff)}
+button,a{border:0;background:#ffffff14;color:#fff;border-radius:22px;padding:10px 16px;font:inherit;text-decoration:none;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center}h1{font-size:24px}
+#home,#chat{flex:1;min-height:0;display:flex;flex-direction:column}
+#find{align-self:center;margin:34px 0 14px;width:190px;height:190px;border-radius:50%;font-size:19px;font-weight:800;background:linear-gradient(135deg,#b14bff,#00d9ff);box-shadow:0 0 50px #b14bff99}
+#find:active{transform:scale(.95)}#st{text-align:center;opacity:.75;margin-bottom:20px}
+#list,#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#list button{text-align:left;border-radius:16px;flex:0 0 auto}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}#who{flex:1;overflow-wrap:anywhere}
+.m{max-width:80%;padding:9px 14px;border-radius:18px;background:#ffffff1a;align-self:flex-start;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,#b14bff,#0099dd)}
+form{display:flex;gap:8px;margin-top:10px}input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;font-size:16px;background:#ffffff1a;color:#fff}
+.page{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+nav{display:flex;justify-content:space-around;margin-top:10px}nav button{font-size:14px;padding:10px 12px}nav .on{background:linear-gradient(135deg,#b14bff,#00d9ff)}
+.row{display:flex;align-items:center;gap:10px;background:#ffffff0f;border-radius:16px;padding:10px;flex:0 0 auto;text-align:left}.row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.av{flex:0 0 46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#b14bff,#00d9ff) center/cover;display:grid;place-items:center;font-weight:800}
+.av.on{box-shadow:0 0 0 3px #2dff9a}.big{width:110px;height:110px;flex:none;align-self:center;font-size:40px;cursor:pointer}
+.m small{display:block;font-size:10px;opacity:.6;text-align:right}.m img{display:block;max-width:100%;border-radius:12px}
+.n{background:#ff3d9a;border-radius:12px;padding:2px 8px;font-size:12px}.c{text-align:center}
+#emos{display:flex;justify-content:space-between;margin-top:8px}#emos button,form label{background:none;border:0;font-size:22px;padding:4px;cursor:pointer;align-self:center}
+#s,#bio{flex:none;width:100%}
+body{background:#fff!important;color:#111!important;padding:0 0 0!important}
+header{padding:12px 16px;border-bottom:1px solid #eee}header h1{font-size:22px;font-style:italic;background:linear-gradient(90deg,#b14bff,#0099dd);-webkit-background-clip:text;background-clip:text;color:transparent}
+header label{font-size:34px;line-height:1;cursor:pointer}button,a{background:#f1f1f4;color:#111}header button{background:none;position:relative;padding:4px}
+#dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#ff3040}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#amis,#messages,#compte,#chat{padding:14px}#find{width:auto;height:auto;margin:10px 16px;padding:12px;border-radius:14px;font-size:15px;color:#fff;box-shadow:none}#st{margin:0;font-size:13px}
+#home{gap:0}#home>*{flex:0 0 auto}#now{padding:0 12px}.row{background:#f6f6f8}input{background:#f1f1f4;color:#111}.m{background:#f1f1f4}.m.me,.go,#find,nav .go{color:#fff}
+#feed{padding-bottom:90px}article{border-top:1px solid #eee;margin-top:8px}.ph{display:flex;align-items:center;gap:10px;padding:10px 14px}.ph b{flex:1}.ph .av{flex-basis:34px;height:34px}
+.media{display:block;width:100%;max-height:75vh;object-fit:cover;background:#000}.acts{display:flex;gap:14px;padding:10px 14px}.acts button{background:none;padding:0;font-weight:700;display:flex;gap:5px;align-items:center}
+.acts .end{margin-left:auto}.red svg{fill:#ff3040;stroke:#ff3040}.full svg{fill:currentColor}.cap{padding:0 14px 10px}.cap small{display:block;color:#888;margin-top:4px}.coms{padding:0 14px 12px}.coms p{margin-bottom:6px}
+nav{position:fixed;left:14px;right:14px;bottom:12px;max-width:432px;margin:auto;background:#fff;border-radius:40px;padding:6px;box-shadow:0 4px 20px #0003;z-index:5}
+nav button{background:none;padding:10px 18px;border-radius:30px;position:relative}nav .on{background:#eee!important}#badge{position:absolute;top:2px;right:8px;font-size:11px;color:#ff3040}
+#amis,#messages,#compte{padding-bottom:90px}
+#auth{display:flex;flex-direction:column;gap:12px;text-align:center}#auth input{flex:none;width:100%}.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .on{background:#111;color:#fff}#err{color:#c8102e;font-size:14px}
+header{padding:14px 18px;border:0;border-bottom:1px solid #e6e6e6}
+header h1{font:italic 700 27px "Snell Roundhand","Dancing Script",cursive;background:none;-webkit-text-fill-color:#000;color:#000}
+header label{font-weight:200;font-size:42px;width:30px}header svg{width:32px;height:32px}
+#home,#accueil,#feed,#home>#feed{padding:0;margin:0;gap:0}article{margin:0 0 10px;border:0}
+.acts{gap:20px;padding:12px 18px;font-size:15px}.acts svg{width:30px;height:30px}
+.ph button{background:none;border:1px solid #ccc;border-radius:10px;padding:6px 20px;font-weight:700}
+.cap{padding:0 18px 10px;font-size:15px}
+nav{left:12px;right:12px;bottom:16px;height:62px;align-items:center;justify-content:space-between}
+nav button{flex:1;height:50px;padding:0}nav button svg{width:29px;height:29px}
+nav .on{background:#f0f0f2!important}nav [data-p="accueil"].on svg{fill:#000;stroke:#000}
+.prof{display:inline-block;width:32px;height:32px;border-radius:50%;background:#e4e6eb;overflow:hidden;vertical-align:middle}
+nav .prof svg{width:32px;height:32px;fill:#8a8d94;stroke:none}
+#onlyf{display:none}
+body.reels{background:#000!important;color:#fff!important}
+.reels header{position:fixed;top:0;left:0;right:0;max-width:460px;margin:auto;z-index:4;border:0;justify-content:flex-start;gap:18px;text-shadow:0 1px 4px #000}
+.reels header label{color:#fff}.reels header h1{margin-left:auto;font:700 24px system-ui;-webkit-text-fill-color:#fff;color:#fff}
+.reels #onlyf{display:block;margin-right:auto;font-size:24px;font-weight:700;color:#ffffffaa}.reels #onlyf.sel{color:#fff;border-bottom:3px solid #fff;border-radius:0}.reels #bell{display:none}
+.reels #accueil,.reels #home{overflow:hidden}.reels #feed{flex:1;min-height:0;display:block;overflow-y:auto;scroll-snap-type:y mandatory;padding:0 0 64px;scrollbar-width:none}
+.reels article{position:relative;height:100%;margin:0;scroll-snap-align:start;overflow:hidden}
+.reels .media{position:absolute;inset:0;height:100%;max-height:none}
+.reels .acts{position:absolute;right:6px;bottom:24px;z-index:2;flex-direction:column;gap:20px;padding:0;color:#fff;filter:drop-shadow(0 1px 3px #000)}
+.reels .acts button{flex-direction:column;gap:4px;color:#fff;font-size:13px}.reels .acts .end{margin:0}.reels .acts svg{width:34px;height:34px}
+.reels .ph{position:absolute;left:0;bottom:62px;right:70px;z-index:2;color:#fff;text-shadow:0 1px 4px #000}.reels .ph b{flex:0 1 auto}.reels .ph button{color:#fff;background:#0003}
+.reels .cap{position:absolute;left:0;right:70px;bottom:20px;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 1px 4px #000}.reels .cap b,.reels .cap small{display:none}
+.reels .coms{position:absolute;left:0;right:0;bottom:0;max-height:60%;overflow:auto;z-index:3;background:#fff;color:#111;border-radius:16px 16px 0 0;padding:14px}
+.coms form{margin-top:8px}
+.reels .coms::before{content:"Commentaires (touche la vidéo pour fermer)";display:block;font-size:12px;color:#888;margin-bottom:8px}
+.reels nav{left:0;right:0;bottom:0;border-radius:0;background:#0b0f14;box-shadow:none}.reels nav button{color:#fff}.reels nav .on{background:#23282f!important}
+.reels nav [data-p="videos"].on svg{fill:#fff;stroke:#fff}.reels nav [data-p="videos"].on svg path{stroke:#23282f}
