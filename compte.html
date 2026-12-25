@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SenChat - Compte</title>
+<link rel="icon" href="icons/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="compte">
+<section id="compte" class="page c"><form id="auth"><h2 id="atitle">S’inscrire</h2>
+<div class="tabs"><button type="button" id="up" class="on">S’inscrire</button><button type="button" id="in">Connexion</button></div>
+<input id="user" placeholder="Nom d’utilisateur" minlength="3" maxlength="30" required><input id="mail" type="email" placeholder="Adresse e-mail" autocomplete="email" required>
+<input id="pass" type="password" placeholder="Mot de passe (6 caractères minimum)" minlength="6" required><p id="err" aria-live="polite"></p><button class="go" id="ok">S’inscrire</button></form><div id="mine" class="page c"><label class="av big" id="pic">+<input type="file" id="avatar" accept="image/*" hidden></label><h2 id="myname"></h2><p id="count"></p><input id="bio" maxlength="150" placeholder="Ta bio"><button id="save">Enregistrer</button><button id="out">Déconnexion</button></div></section>
+<nav><button data-p="accueil" aria-label="Accueil" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button><button data-p="videos" aria-label="Vidéos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM10 8l6 4-6 4z"/></svg></button><button data-p="messages" aria-label="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18L12 21l-2-7zM10 14l11-9"/></svg><b id="badge"></b></button><button data-p="amis" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button><button data-p="compte" aria-label="Compte"><i class="prof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 22c1-10 15-10 16 0z"/></svg></i></button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="serveur.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
