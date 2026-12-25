@@ -99,7 +99,7 @@ async function feed(){
   const {data,error}=await sb.from('videos').select('*,profiles!videos_user_id_fkey(*),likes(user_id),comments(count)').order('id',{ascending:false}).limit(30);
   if(error){fill('#feed',[],'Publications indisponibles.');return}
   const fav=await sb.from('favorites').select('video_id').eq('user_id',me),saved=new Set((fav.data||[]).map(x=>x.video_id));
-  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
+  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&v.caption!=='[status]'&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
 }
 function post(v,saved){
   const a=el('article'),u=v.profiles,head=el('div','','ph'),m=el(isImg(v.url)?'img':'video');
