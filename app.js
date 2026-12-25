@@ -80,7 +80,7 @@ $('#back').onclick=()=>{typing(null);show('messages')};
 $('#block').onclick=()=>{if(!confirm('Bloquer cette personne ?'))return;blocked.push(peer);keep('senchat-bloques',blocked);show('messages')};
 let videoOnly=PAGE==='videos',friendsOnly=false;
 $('#onlyf').onclick=()=>{friendsOnly=!friendsOnly;$('#onlyf').classList.toggle('sel',friendsOnly);feed()};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>b.dataset.p==='pub'?$('#post').click():go(b.dataset.p));
 $('#bell').onclick=()=>go('messages');
 $('#s').oninput=draw;
 for(const x of ['😂','❤️','😍','🔥','👍','🙏','😭','👋']){const b=el('button',x);b.type='button';b.onclick=()=>$('#t').value+=x;$('#emos').append(b)}
@@ -130,7 +130,7 @@ function post(v,saved){
   m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);a.dataset.uid=v.user_id;const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
 $('#post').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!me)return;
   const caption=prompt('Légende (facultatif)')||'',url=await upload(file);if(!url)return;
-  const {error}=await sb.from('videos').insert({url,caption});if(error)alert(error.message);else feed()};
+  const {error}=await sb.from('videos').insert({url,caption});if(error)alert(error.message);else if(PAGE==='accueil')feed();else go('accueil')};
 let signup=true;
 function mode(v){signup=v;$('#atitle').textContent=$('#ok').textContent=v?'S’inscrire':'Se connecter';
   $('#user').hidden=!v;$('#user').required=v;$('#err').textContent='';$('#up').classList.toggle('on',v);$('#in').classList.toggle('on',!v)}
@@ -144,7 +144,7 @@ $('#auth').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';$('#ok
   location.reload()};
 // sans compte : on peut regarder, le reste mène à Compte
 document.addEventListener('click',e=>{
-  if(!me&&e.target.closest('.acts button,.ph button,#find,header label,#bell,nav [data-p="messages"],nav [data-p="amis"]')){
+  if(!me&&e.target.closest('.acts button,.ph button,#find,header label,#bell,nav [data-p="messages"],nav [data-p="amis"],nav [data-p="pub"]')){
     e.preventDefault();e.stopImmediatePropagation();go('compte')}},true);
 function start(){show(PAGE==='videos'?'accueil':PAGE);if(PAGE==='accueil'||PAGE==='videos')feed()}
 show(PAGE==='videos'?'accueil':PAGE);
