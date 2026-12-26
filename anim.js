@@ -1,0 +1,47 @@
+// Animations de l'accueil
+(()=>{
+const feedBox=document.querySelector('#feed');
+function part(x,y,txt,cls){const e=document.createElement('span');e.className=cls;e.textContent=txt;e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);return e}
+function burst(x,y,txt){for(let i=0;i<9;i++){const p=part(x,y,txt,'vole');
+  p.style.setProperty('--x',(Math.random()*140-90)+'px');p.style.setProperty('--y',-(60+Math.random()*160)+'px');p.style.animationDelay=i*30+'ms';setTimeout(()=>p.remove(),1400)}}
+const center=b=>{const r=b.querySelector('svg').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+let hold,held=false,picker;
+const close=()=>{picker?.remove();picker=null};
+feedBox.addEventListener('click',e=>{
+  const b=e.target.closest('.acts button');if(!b)return;
+  if(held){held=false;e.preventDefault();e.stopPropagation();return}
+  const label=b.getAttribute('aria-label');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  if(!me)return;
+  if(label==='J’aime'&&!b.classList.contains('red'))burst(...center(b),'♥');
+  if(label==='Favori'&&!b.classList.contains('full'))burst(...center(b),'★');
+},true);
+// appui long sur Commenter : 4 emojis
+feedBox.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.acts button[aria-label="Commenter"]');held=false;if(!b||!me)return;
+  hold=setTimeout(()=>{held=true;close();const [x,y]=center(b),a=b.closest('article');
+    picker=document.createElement('div');picker.className='choix';picker.style.top=y-28+'px';picker.style.right=innerWidth-x+32+'px';
+    for(const em of ['😂','😍','🔥','👏']){const c=document.createElement('button');c.textContent=em;
+      c.onclick=async()=>{close();const {error}=await sb.from('comments').insert({video_id:+a.dataset.vid,body:em});
+        if(error){alert(error.message);return}
+        const n=b.querySelector('span');n.textContent=(parseInt(n.textContent)||0)+1;burst(x,y,em)};
+      picker.append(c)}
+    document.body.append(picker)},450);
+});
+for(const ev of ['pointerup','pointercancel','pointerleave'])feedBox.addEventListener(ev,()=>clearTimeout(hold));
+feedBox.addEventListener('scroll',()=>{clearTimeout(hold);close()},true);
+document.addEventListener('pointerdown',e=>{if(picker&&!picker.contains(e.target))close()},true);
+feedBox.addEventListener('contextmenu',e=>e.preventDefault());
+// double toucher sur la photo ou la vidéo : j'aime
+let last=0,lastArt;
+feedBox.addEventListener('pointerup',e=>{
+  if(!e.target.classList.contains('media'))return;
+  const a=e.target.closest('article'),now=Date.now();
+  if(a===lastArt&&now-last<320){
+    const like=a.querySelector('.acts button[aria-label="J’aime"]');
+    if(!me){like.click();return}
+    const h=part(e.clientX,e.clientY,'♥','coeur');setTimeout(()=>h.remove(),900);
+    if(!like.classList.contains('red'))like.click();
+  }
+  last=now;lastArt=a;
+});
+})();
