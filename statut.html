@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SenChat - Statut</title>
+<link rel="icon" href="icons/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="statut">
+<section id="statut" class="page"><h2>Statut</h2><div class="statuts"></div></section>
+<nav class="bas"><button data-p="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><small>Accueil</small></button><button data-p="statut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><small>Statut</small></button><button data-p="pub" aria-label="Publier"><span class="plus4">+</span></button><button data-p="amis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2 20c1-7 13-7 14 0M17 7a3 3 0 1 1 0 6M18 15c3 0 4 2 4 5"/></svg><small>Amis</small></button><button data-p="compte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0"/></svg><small>Compte</small></button></nav>
+<input type="file" id="post" accept="image/*,video/*" hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="serveur.js"></script>
+<script src="app.js"></script>
+<script src="statut.js"></script>
+</body>
+</html>
