@@ -1,6 +1,6 @@
 
 const PAGE=document.body.dataset.page;
-const URLS={accueil:'index.html',videos:'reels.html',messages:'messages.html',amis:'amis.html',compte:'compte.html'};
+const URLS={accueil:'index.html',videos:'reels.html',messages:'messages.html',amis:'amis.html',compte:'compte.html',statut:'statut.html'};
 // un élément absent de la page est remplacé par un élément vide
 const $=s=>document.querySelector(s)||document.createElement('input');
 const go=p=>location.href=URLS[p];
