@@ -99,14 +99,12 @@ async function feed(){
   const {data,error}=await sb.from('videos').select('*,profiles!videos_user_id_fkey(*),likes(user_id),comments(count)').order('id',{ascending:false}).limit(30);
   if(error){fill('#feed',[],'Publications indisponibles.');return}
   const fav=await sb.from('favorites').select('video_id').eq('user_id',me),saved=new Set((fav.data||[]).map(x=>x.video_id));
-  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&v.caption!=='[status]'&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
+  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&v.caption!=='[status]'&&(!v.caption?.startsWith('↻ @')||v.user_id===me||friends.has(v.user_id))&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
 }
 function post(v,saved){
   const a=el('article'),u=v.profiles,head=el('div','','ph'),m=el(isImg(v.url)?'img':'video');
   head.append(avatar(u),el('b',u.username+(u.verified?' ✔':'')));
   if(v.user_id!==me&&!friends.has(v.user_id)){const f=el('button','Suivre');f.onclick=async()=>{const {error}=await sb.from('follows').insert({target_id:v.user_id});if(!error){friends.add(v.user_id);f.remove()}};head.append(f)}
-  if(v.user_id===me){const d=el('button','Supprimer');d.onclick=async()=>{if(!confirm('Supprimer cette publication ?'))return;
-    const {error}=await sb.from('videos').delete().eq('id',v.id);if(error)alert(error.message);else a.remove()};head.append(d)}
   m.src=v.url;m.className='media';if(m.tagName==='VIDEO'){m.muted=m.loop=m.playsInline=true;m.onclick=()=>m.muted=!m.muted;watch.observe(m)}
   const bar=el('div','','acts'),btn=(d,label,n)=>{const b=el('button');b.innerHTML=icon(d);b.append(el('span',n));b.setAttribute('aria-label',label);bar.append(b);return b};
   let likes=v.likes.length,liked=v.likes.some(l=>l.user_id===me),count=v.comments[0].count,kept=saved.has(v.id);
@@ -115,7 +113,7 @@ function post(v,saved){
     if(error)return;liked=!liked;likes+=liked?1:-1;like.classList.toggle('red',liked);like.lastChild.textContent=short(likes)};
   const com=btn('M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4z','Commenter',short(count)),box=el('div','','coms');box.hidden=true;
   btn('M17 2l4 4-4 4M3 12V6h18M7 22l-4-4 4-4M21 12v6H3','Republier','').onclick=async()=>{if(!confirm('Repartager sur ton compte ?'))return;
-    const {error}=await sb.from('videos').insert({url:v.url,caption:'↻ @'+u.username+' '+v.caption});if(!error)feed()};
+    const {error}=await sb.from('videos').insert({url:v.url,caption:'↻ @'+(re?re[1]:u.username)+' '+texte});if(!error)feed()};
   btn('M3 5h18L12 21l-2-7zM10 14l11-9','Partager','').onclick=()=>{if(navigator.share)navigator.share({url:v.url}).catch(()=>{});else navigator.clipboard?.writeText(v.url)};
   const keepB=btn('M6 3h12v18l-6-5-6 5z','Favori','');keepB.className='end'+(kept?' full':'');
   keepB.onclick=async()=>{const {error}=kept?await sb.from('favorites').delete().match({video_id:v.id,user_id:me}):await sb.from('favorites').insert({video_id:v.id});
@@ -126,8 +124,11 @@ function post(v,saved){
   com.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)load()};
   f.onsubmit=async e=>{e.preventDefault();const body=inp.value.trim();if(!body)return;const {error}=await sb.from('comments').insert({video_id:v.id,body});
     if(!error){inp.value='';com.lastChild.textContent=short(++count);load()}};
-  const cap=el('p','','cap');cap.append(el('b',u.username+' '),v.caption||'',el('small',new Date(v.created_at).toLocaleDateString('fr',{day:'numeric',month:'long'})));
-  m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);a.dataset.uid=v.user_id;a.dataset.vid=v.id;const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
+  const cap=el('p','','cap');cap.append(el('b',u.username+' '),texte,el('small',new Date(v.created_at).toLocaleDateString('fr',{day:'numeric',month:'long'})));
+  m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);a.dataset.uid=v.user_id;a.dataset.vid=v.id;
+  const re=/^↻ @(\S+)\s*/.exec(v.caption||'');
+  if(re){const t=el('small',(v.user_id===me?'Moi : j’ai':'A')+' republié · de @'+re[1],'repub');head.querySelector('b').append(t)}
+  const texte=(v.caption||'').replace(/^(↻ @\S+\s*)+/,'');const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
 $('#post').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!me)return;
   const caption=prompt('Légende (facultatif)')||'',url=await upload(file);if(!url)return;
   const {error}=await sb.from('videos').insert({url,caption});if(error)alert(error.message);else if(PAGE==='accueil')feed();else go('accueil')};
