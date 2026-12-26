@@ -195,3 +195,6 @@ article{position:relative}article.pause::after{content:"▶";position:absolute;l
 
 .ph b .repub{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;width:max-content}.ph b{display:flex;flex-direction:column;align-items:flex-start}
 body .ph b .repub .av{display:grid;flex:0 0 20px;width:20px;height:20px;font-size:10px;border:1px solid #fff}
+
+body .acts button.done svg{stroke:#7c3aed;filter:drop-shadow(0 0 3px #fff)}
+.acts .couvert svg{display:none}.sur{display:block;font-style:normal;font-size:34px;line-height:36px;text-shadow:0 1px 4px #000}
