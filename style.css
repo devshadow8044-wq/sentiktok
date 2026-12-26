@@ -190,3 +190,6 @@ body .feuille .envoi{background:#7c3aed;color:#fff;border:0;border-radius:50%;wi
 article{position:relative}article.pause::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:76px;color:#fffc;text-shadow:0 2px 12px #000;pointer-events:none;z-index:2}
 
 .ph b .repub{display:table;margin-bottom:6px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;background:#7c3aedcc;border:1px solid #fff9;box-shadow:0 0 10px #7c3aedaa;text-shadow:none;white-space:nowrap}
+
+body .disc{width:34px;height:34px;border:2px solid #fff;padding:0;background:none;animation:none;overflow:hidden}
+body .disc .av{display:grid;width:30px;height:30px;flex:none;border:0;font-size:13px}
