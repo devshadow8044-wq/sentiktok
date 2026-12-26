@@ -198,3 +198,16 @@ body .ph b .repub .av{display:grid;flex:0 0 20px;width:20px;height:20px;font-siz
 
 body .acts button.done svg{stroke:#7c3aed;filter:drop-shadow(0 0 3px #fff)}
 .acts .couvert svg{display:none}.sur{display:block;font-style:normal;font-size:34px;line-height:36px;text-shadow:0 1px 4px #000}
+#statut .statuts{margin:0;top:auto;flex:0 0 auto}
+
+#statut .statuts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+body .ligne{display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px 0;text-align:left;color:#111}.ligne b,.ligne small{display:block}.ligne small{color:#777}
+.anneau{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#ddd;flex:none}.anneau .av{display:grid;flex:0 0 50px;width:50px;height:50px;border:3px solid #fff}
+.actions{display:flex;gap:10px}.actions button{flex:1;border:0;padding:12px}#statut h3{font-size:13px;color:#777;margin-top:10px}
+.story{flex-direction:column}.story .zone{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none}.story img{pointer-events:none}
+.bars{position:absolute;top:6px;left:8px;right:8px;display:flex;gap:4px}.bars i{flex:1;height:3px;background:#fff5;border-radius:3px;overflow:hidden}.bars u{display:block;height:100%;width:0;background:#fff}.bars .fait u{width:100%}.bars .actif u{animation:avance 6s linear forwards}.story.stop .bars u{animation-play-state:paused}@keyframes avance{to{width:100%}}
+.story b{font-size:13px;right:50px}.leg{padding:6px 16px;text-align:center}.pied{display:flex;justify-content:center;gap:10px;width:100%;padding:8px}
+body .pied button{background:#fff2;color:#fff;border:0;border-radius:20px;padding:9px 12px}.pied form{display:flex;gap:4px;width:100%;margin:0}.pied input{flex:1;min-width:0;background:#fff2;color:#fff;border:0;border-radius:20px;padding:9px 14px}body .pied .emo{background:none;padding:4px;font-size:22px}
+.compo{height:auto;max-height:90%;overflow:auto;padding:0 14px 20px;gap:8px}.compo .titre{display:block}.apercu{max-height:30vh;object-fit:contain;background:#000;border-radius:10px}
+.compo textarea{border:0;border-radius:12px;padding:12px;background:#f1f1f4;color:#111;font:inherit;resize:none;min-height:60px}.compo textarea.texte{min-height:140px;background:#7c3aed;color:#fff;font-size:20px;text-align:center}.compo textarea.texte::placeholder{color:#fffb}
+.compo select{padding:12px;border-radius:12px;font:inherit}.compo .go{border:0;border-radius:24px;padding:13px}
