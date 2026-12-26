@@ -101,7 +101,7 @@ async function feed(){
   const fav=await sb.from('favorites').select('video_id').eq('user_id',me),saved=new Set((fav.data||[]).map(x=>x.video_id));
   // une republication est un simple repère : elle montre la publication d'origine aux abonnés
   for(const v of data)v.reposts=data.filter(r=>r.caption==='[repost]'+v.id&&(r.user_id===me||friends.has(r.user_id)));
-  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&v.caption!=='[status]'&&!v.caption?.startsWith('↻ @')&&!v.caption?.startsWith('[repost]')&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
+  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&!v.caption?.startsWith('[status')&&!v.caption?.startsWith('↻ @')&&!v.caption?.startsWith('[repost]')&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
 }
 function post(v,saved){
   const a=el('article'),u=v.profiles,head=el('div','','ph'),m=el(isImg(v.url)?'img':'video');
