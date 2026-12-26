@@ -105,7 +105,7 @@ function post(v,saved){
   const a=el('article'),u=v.profiles,head=el('div','','ph'),m=el(isImg(v.url)?'img':'video');
   head.append(avatar(u),el('b',u.username+(u.verified?' ✔':'')));
   const re=/^↻ @(\S+)\s*/.exec(v.caption||'');
-  if(re){const t=el('small','↻ '+u.username+' a republié','repub');head.querySelector('b').prepend(t)}
+  if(re){const t=el('small','','repub');t.append(avatar(u),u.username+' a republié');head.querySelector('b').prepend(t)}
   const texte=(v.caption||'').replace(/^(↻ @\S+\s*)+/,'');
   if(v.user_id!==me&&!friends.has(v.user_id)){const f=el('button','Suivre');f.onclick=async()=>{const {error}=await sb.from('follows').insert({target_id:v.user_id});if(!error){friends.add(v.user_id);f.remove()}};head.append(f)}
   m.src=v.url;m.className='media';if(m.tagName==='VIDEO'){m.muted=m.loop=m.playsInline=true;let wait;m.onclick=()=>{if(wait){clearTimeout(wait);wait=null;return}
