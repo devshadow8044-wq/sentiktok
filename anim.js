@@ -7,6 +7,11 @@ function burst(x,y,txt){for(let i=0;i<9;i++){const p=part(x,y,txt,'vole');
 const center=b=>{const r=b.querySelector('svg').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
 let hold,held=false,picker;
 const close=()=>{picker?.remove();picker=null};
+// l'emoji choisi recouvre le bouton Commenter
+let mine={};try{mine=JSON.parse(localStorage.getItem('senchat-emoji'))||{}}catch(x){}
+function cover(a,em){const b=a.querySelector('.acts button[aria-label="Commenter"]');if(!b)return;
+  let c=b.querySelector('.sur');if(!c){c=document.createElement('i');c.className='sur';b.prepend(c)}c.textContent=em;b.classList.add('couvert')}
+new MutationObserver(()=>feedBox.querySelectorAll('article').forEach(a=>{const em=mine[a.dataset.vid];if(em&&!a.querySelector('.sur'))cover(a,em)})).observe(feedBox,{childList:true});
 feedBox.addEventListener('click',e=>{
   const b=e.target.closest('.acts button');if(!b)return;
   if(held){held=false;e.preventDefault();e.stopPropagation();return}
@@ -23,6 +28,7 @@ feedBox.addEventListener('pointerdown',e=>{
     for(const em of ['😂','😍','🔥','👏']){const c=document.createElement('button');c.textContent=em;
       c.onclick=async()=>{close();const {error}=await sb.from('comments').insert({video_id:+a.dataset.vid,body:em});
         if(error){alert(error.message);return}
+        mine[a.dataset.vid]=em;try{localStorage.setItem('senchat-emoji',JSON.stringify(mine))}catch(x){}cover(a,em);
         const n=b.querySelector('span');n.textContent=(parseInt(n.textContent)||0)+1;burst(x,y,em)};
       picker.append(c)}
     document.body.append(picker)},450);
