@@ -31,7 +31,7 @@ function decorate(){
     const follow=[...a.querySelectorAll('.ph button')].find(b=>b.textContent==='Suivre');
     if(follow){follow.textContent='+';follow.className='plusf';follow.setAttribute('aria-label','Suivre');who.append(follow)}
     a.querySelector('.ph .av').remove();acts.prepend(who);
-    const disc=document.createElement('div');disc.className='disc';disc.textContent='♪';acts.append(disc);
+    const disc=document.createElement('div');disc.className='disc';disc.append(who.querySelector('.av').cloneNode(true));acts.append(disc);
   });
   filter();
 }
