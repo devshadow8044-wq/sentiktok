@@ -211,3 +211,8 @@ body .pied button{background:#fff2;color:#fff;border:0;border-radius:20px;paddin
 .compo{height:auto;max-height:90%;overflow:auto;padding:0 14px 20px;gap:8px}.compo .titre{display:block}.apercu{max-height:30vh;object-fit:contain;background:#000;border-radius:10px}
 .compo textarea{border:0;border-radius:12px;padding:12px;background:#f1f1f4;color:#111;font:inherit;resize:none;min-height:60px}.compo textarea.texte{min-height:140px;background:#7c3aed;color:#fff;font-size:20px;text-align:center}.compo textarea.texte::placeholder{color:#fffb}
 .compo select{padding:12px;border-radius:12px;font:inherit}.compo .go{border:0;border-radius:24px;padding:13px}
+
+body .splus{position:fixed;right:max(16px,calc(50% - 214px));bottom:84px;z-index:4;width:58px;height:58px;border-radius:50%;border:0;background:#7c3aed;color:#fff;font-size:32px;box-shadow:0 4px 16px #7c3aed88}
+.partage .stop-rec{display:block;width:90%;margin:8px auto;padding:13px;border:0;border-radius:24px}
+.story .pied{flex-direction:column;align-items:center}.sact{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}body .sact button{padding:8px 12px;font-size:13px}
+.micro{position:absolute;font-size:90px;pointer-events:none}.zone video{max-width:100%;min-width:40px}
