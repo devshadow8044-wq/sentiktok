@@ -35,23 +35,33 @@ if(page==='statut'){
       const v=list[i],mine=v.user_id===uid,o=info(v);clearTimeout(timer);
       bars.replaceChildren(...list.map((_,k)=>{const b=make('i',k<i?'fait':k===i?'actif':'');b.append(make('u'));return b}));
       top.textContent=(mine?'Mon statut':'@'+v.profiles.username)+' · '+heure(v.created_at)+(mine?' · '+VIS[o.vis]:'');leg.textContent=o.text;
-      m=make(vid(v.url)?'video':'img');m.src=v.url;zone.replaceChildren(m);
+      m=make(vid(v.url)?'video':'img');m.src=v.url;zone.replaceChildren(m);if(o.text.startsWith('🎤'))zone.prepend(make('span','micro','🎤'));
       const bar=bars.children[i].firstChild;
       if(vid(v.url)){m.playsInline=m.autoplay=true;m.onloadedmetadata=()=>bar.style.animationDuration=m.duration+'s';m.onended=()=>next(1);m.play().catch(()=>{m.muted=true;m.play()})}
       else{bar.style.animationDuration='6s';run(6000)}
       if(!seen.includes(v.id)){seen=[...seen,v.id].slice(-300);try{localStorage.setItem('senchat-vus',JSON.stringify(seen))}catch(e){}}
       foot.replaceChildren();
-      if(mine){const eye=make('button','','👁 Vues'),del=make('button','','🗑 Supprimer');foot.append(eye,del);
-        sb.from('status_views').select('profiles(username)').eq('video_id',v.id).then(r=>{if(r.error)return;eye.textContent='👁 '+r.data.length+' vue(s)';
+      const acts=make('div','sact'),btn=t=>{const b=make('button','',t);b.type='button';acts.append(b);return b};
+      const eye=mine?btn('👁 0'):null,like=btn('🤍 0');
+      sb.from('likes').select('user_id').eq('video_id',v.id).then(r=>{let n=(r.data||[]).length,on=(r.data||[]).some(l=>l.user_id===uid);
+        const paint=()=>like.textContent=(on?'💜 ':'🤍 ')+n;paint();
+        like.onclick=async()=>{const q=on?await sb.from('likes').delete().match({video_id:v.id,user_id:uid}):await sb.from('likes').insert({video_id:v.id});if(!q.error){on=!on;n+=on?1:-1;paint()}}});
+      if(mine||o.vis==='tous'){
+        if(!mine){const re=btn('🔁 Republier');re.onclick=async()=>{re.disabled=true;const q=await sb.from('videos').insert({url:v.url,caption:'[status:abonnes]'+(o.text.startsWith('🎤')?'🎤 ':'')+'↻ @'+v.profiles.username});re.textContent=q.error?'Erreur':'Republié ✓'}}
+        const sh=btn('📤 Partager');sh.onclick=async()=>{if(navigator.share)navigator.share({url:v.url}).catch(()=>{});else{await navigator.clipboard?.writeText(v.url);sh.textContent='Lien copié ✓'}};
+      }
+      foot.append(acts);
+      if(mine){
+        sb.from('status_views').select('profiles(username)').eq('video_id',v.id).then(r=>{if(r.error)return;eye.textContent='👁 '+r.data.length;
           eye.onclick=()=>{pause();alert(r.data.map(d=>'@'+d.profiles.username).join('\n')||'Personne pour le moment.');resume()}});
-        del.onclick=async()=>{const r=await sb.from('videos').delete().eq('id',v.id);if(!r.error)location.reload()};
+        const del=btn('🗑 Supprimer');del.onclick=async()=>{const r=await sb.from('videos').delete().eq('id',v.id);if(!r.error)location.reload()};
       }else{
         sb.from('status_views').upsert({video_id:v.id,user_id:uid},{ignoreDuplicates:true}).then(()=>{});
-        const form=make('form'),inp=make('input'),send=make('button','','➤');inp.placeholder='Répondre…';inp.onfocus=pause;inp.onblur=resume;
-        const reply=async t=>{const r=await sb.from('messages').insert({to_id:v.user_id,body:'↩ Statut : '+t});if(r.error)alert(r.error.message);else{inp.value='';inp.placeholder='Envoyé ✓'}};
-        form.onsubmit=e=>{e.preventDefault();if(inp.value.trim())reply(inp.value.trim())};
-        for(const em of ['❤️','😂','😍','🔥']){const k=make('button','emo',em);k.type='button';k.onclick=()=>reply(em);form.append(k)}
-        form.prepend(inp,send);foot.append(form)}
+        const form=make('form'),inp=make('input'),send=make('button','','➤');inp.placeholder='Répondre à @'+v.profiles.username+'…';inp.onfocus=pause;send.setAttribute('aria-label','Envoyer');
+        form.onsubmit=async e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;send.disabled=true;
+          const r=await sb.from('messages').insert({to_id:v.user_id,body:'↩ Statut : '+t});
+          if(r.error){send.disabled=false;alert(r.error.message)}else location.href='messages.html?u='+encodeURIComponent(v.user_id)};
+        form.append(inp,send);foot.append(form)}
     }
     function pause(){box.classList.add('stop');clearTimeout(timer);left-=Date.now()-start;m.pause?.()}
     function resume(){box.classList.remove('stop');if(m.tagName==='VIDEO')m.play().catch(()=>{});else run(Math.max(left,800))}
@@ -66,13 +76,28 @@ if(page==='statut'){
     for(const [k,l] of Object.entries(VIS)){const o=make('option','',l);o.value=k;sel.append(o)}
     try{sel.value=localStorage.getItem('senchat-vis')||'abonnes'}catch(e){}
     s.append(make('b','titre','Nouveau statut'),x);
-    if(!isText){const p=make(blobSource.type.startsWith('video')?'video':'img','apercu');p.src=URL.createObjectURL(blobSource);p.muted=true;s.append(p)}
+    const audio=!isText&&blobSource.type.startsWith('audio');
+    if(!isText){const p=make(audio?'audio':blobSource.type.startsWith('video')?'video':'img','apercu');p.src=URL.createObjectURL(blobSource);p.controls=audio;p.muted=!audio;s.append(p)}
     s.append(area,make('small','','Qui peut voir ?'),sel,ok);box.append(s);document.body.append(box);x.onclick=()=>box.remove();
     ok.onclick=async()=>{const text=area.value.trim();if(isText&&!text){area.focus();return}ok.disabled=true;ok.textContent='Envoi…';
       const url=await upload(isText?await textImage(text):blobSource);
-      if(url){const r=await sb.from('videos').insert({url,caption:'[status:'+sel.value+']'+(isText?'':text)});
+      if(url){const r=await sb.from('videos').insert({url,caption:'[status:'+sel.value+']'+(isText?'':(audio?'🎤 ':'')+text)});
         if(!r.error){try{localStorage.setItem('senchat-vis',sel.value)}catch(e){}location.reload();return}alert(r.error.message)}
       ok.disabled=false;ok.textContent='Publier'};
+  }
+  function menu(){
+    const fond=make('div','fond'),m=make('div','partage'),g=make('div','apps');fond.append(m);m.append(make('b','titre','Nouveau statut'),g);document.body.append(fond);
+    fond.onclick=e=>{if(e.target===fond)fond.remove()};
+    for(const [ic,nom,fn] of [['📷','Photo',()=>{file.accept='image/*';file.click()}],['🎬','Vidéo',()=>{file.accept='video/*';file.click()}],['✏️','Texte',()=>composer(null,true)],['🎤','Audio',record]]){
+      const b=make('button');b.append(make('i','',ic),make('small','',nom));b.onclick=()=>{fond.remove();fn()};g.append(b)}
+  }
+  async function record(){
+    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('Autorise le micro pour enregistrer un audio.');return}
+    const rec=new MediaRecorder(stream),parts=[],fond=make('div','fond'),m=make('div','partage'),stop=make('button','go stop-rec','■ Terminer'),no=make('button','stop-rec','Annuler');
+    m.append(make('b','titre','🎤 Enregistrement…'),stop,no);fond.append(m);document.body.append(fond);
+    let keep=false;rec.ondataavailable=e=>parts.push(e.data);
+    rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());fond.remove();if(keep)composer(new Blob(parts,{type:(rec.mimeType||'audio/webm').split(';')[0]}),false)};
+    const end=ok=>{keep=ok;if(rec.state!=='inactive')rec.stop()};stop.onclick=()=>end(true);no.onclick=()=>end(false);rec.start();setTimeout(()=>end(true),60000);
   }
   function textImage(t){const c=document.createElement('canvas');c.width=720;c.height=1280;const g=c.getContext('2d');
     g.fillStyle='#7c3aed';g.fillRect(0,0,720,1280);g.fillStyle='#fff';g.font='bold 52px system-ui';g.textAlign='center';
@@ -86,9 +111,9 @@ if(page==='statut'){
     const face=avatar(pic);ring.append(face);t.append(make('b','',label),make('small','',sub));b.append(ring,t);b.onclick=onclick;return b}
   function draw(){
     root.replaceChildren();
-    const actions=make('div','actions'),p=make('button','go','📷 Photo / Vidéo'),tx=make('button','go','✏️ Texte');p.onclick=()=>file.click();tx.onclick=()=>composer(null,true);actions.append(p,tx);
+    const plus=make('button','splus','+');plus.setAttribute('aria-label','Ajouter un statut');plus.onclick=menu;
     const my=all.filter(v=>v.user_id===uid),me1={username:session.user.user_metadata.username,id:uid};
-    root.append(line('Mon statut',my.length?heure(my.at(-1).created_at)+' · touche pour voir':'Touche pour ajouter',my,()=>my.length?viewer(my):file.click(),me1),actions);
+    root.append(line('Mon statut',my.length?heure(my.at(-1).created_at)+' · touche pour voir':'Touche pour ajouter',my,()=>my.length?viewer(my):menu(),me1),plus);
     const groups=new Map();for(const v of all)if(v.user_id!==uid)groups.set(v.user_id,[...(groups.get(v.user_id)||[]),v]);
     for(const [title,read] of [['Mises à jour récentes',false],['Vues',true]]){
       const g=[...groups.values()].filter(l=>l.every(v=>seen.includes(v.id))===read);if(!g.length)continue;
