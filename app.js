@@ -104,6 +104,9 @@ async function feed(){
 function post(v,saved){
   const a=el('article'),u=v.profiles,head=el('div','','ph'),m=el(isImg(v.url)?'img':'video');
   head.append(avatar(u),el('b',u.username+(u.verified?' ✔':'')));
+  const re=/^↻ @(\S+)\s*/.exec(v.caption||'');
+  if(re){const t=el('small',(v.user_id===me?'Moi : j’ai':'A')+' republié · de @'+re[1],'repub');head.querySelector('b').append(t)}
+  const texte=(v.caption||'').replace(/^(↻ @\S+\s*)+/,'');
   if(v.user_id!==me&&!friends.has(v.user_id)){const f=el('button','Suivre');f.onclick=async()=>{const {error}=await sb.from('follows').insert({target_id:v.user_id});if(!error){friends.add(v.user_id);f.remove()}};head.append(f)}
   m.src=v.url;m.className='media';if(m.tagName==='VIDEO'){m.muted=m.loop=m.playsInline=true;m.onclick=()=>m.muted=!m.muted;watch.observe(m)}
   const bar=el('div','','acts'),btn=(d,label,n)=>{const b=el('button');b.innerHTML=icon(d);b.append(el('span',n));b.setAttribute('aria-label',label);bar.append(b);return b};
@@ -126,9 +129,7 @@ function post(v,saved){
     if(!error){inp.value='';com.lastChild.textContent=short(++count);load()}};
   const cap=el('p','','cap');cap.append(el('b',u.username+' '),texte,el('small',new Date(v.created_at).toLocaleDateString('fr',{day:'numeric',month:'long'})));
   m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);a.dataset.uid=v.user_id;a.dataset.vid=v.id;
-  const re=/^↻ @(\S+)\s*/.exec(v.caption||'');
-  if(re){const t=el('small',(v.user_id===me?'Moi : j’ai':'A')+' republié · de @'+re[1],'repub');head.querySelector('b').append(t)}
-  const texte=(v.caption||'').replace(/^(↻ @\S+\s*)+/,'');const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
+  const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
 $('#post').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!me)return;
   const caption=prompt('Légende (facultatif)')||'',url=await upload(file);if(!url)return;
   const {error}=await sb.from('videos').insert({url,caption});if(error)alert(error.message);else if(PAGE==='accueil')feed();else go('accueil')};
