@@ -108,7 +108,9 @@ function post(v,saved){
   if(re){const t=el('small',(v.user_id===me?'Moi : j’ai':'A')+' republié · de @'+re[1],'repub');head.querySelector('b').append(t)}
   const texte=(v.caption||'').replace(/^(↻ @\S+\s*)+/,'');
   if(v.user_id!==me&&!friends.has(v.user_id)){const f=el('button','Suivre');f.onclick=async()=>{const {error}=await sb.from('follows').insert({target_id:v.user_id});if(!error){friends.add(v.user_id);f.remove()}};head.append(f)}
-  m.src=v.url;m.className='media';if(m.tagName==='VIDEO'){m.muted=m.loop=m.playsInline=true;m.onclick=()=>m.muted=!m.muted;watch.observe(m)}
+  m.src=v.url;m.className='media';if(m.tagName==='VIDEO'){m.muted=m.loop=m.playsInline=true;let wait;m.onclick=()=>{if(wait){clearTimeout(wait);wait=null;return}
+    wait=setTimeout(()=>{wait=null;m.muted=false;if(m.paused)m.play().catch(()=>{});else m.pause()},300)};
+    m.onpause=()=>a.classList.add('pause');m.onplay=()=>a.classList.remove('pause');watch.observe(m)}
   const bar=el('div','','acts'),btn=(d,label,n)=>{const b=el('button');b.innerHTML=icon(d);b.append(el('span',n));b.setAttribute('aria-label',label);bar.append(b);return b};
   let likes=v.likes.length,liked=v.likes.some(l=>l.user_id===me),count=v.comments[0].count,kept=saved.has(v.id);
   const like=btn("M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z",'J’aime',short(likes));like.classList.toggle('red',liked);
