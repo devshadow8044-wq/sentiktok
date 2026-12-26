@@ -79,11 +79,7 @@ body[data-page="accueil"] .stage{position:relative;background:#111;min-height:43
 body[data-page="accueil"] .stage .media{width:100%;max-height:75vh;object-fit:contain}
 body[data-page="accueil"] .acts{position:absolute;right:8px;bottom:12px;flex-direction:column;align-items:center;gap:12px;padding:0}
 body[data-page="accueil"] .acts button{flex-direction:column;gap:3px;margin:0;color:#fff;font-size:11px;text-shadow:0 1px 3px #000}
-body[data-page="accueil"] .acts svg{width:42px;height:42px;padding:9px;border-radius:50%;stroke:#fff;background:#7c3aed}
-body[data-page="accueil"] .acts button:nth-of-type(2) svg{background:#7c3aed}
-body[data-page="accueil"] .acts button:nth-of-type(3) svg{background:#7c3aed}
-body[data-page="accueil"] .acts button:nth-of-type(4) svg{background:#7c3aed}
-body[data-page="accueil"] .acts button:nth-of-type(5) svg{background:#7c3aed}
+body[data-page="accueil"] .acts svg{width:32px;height:32px}
 body[data-page="accueil"] .acts .red svg{background:#fff;fill:#7c3aed;stroke:#7c3aed}
 body[data-page="accueil"] .acts .full svg{background:#fff;fill:#7c3aed;stroke:#7c3aed}
 .acts button:has(span:empty)::after{content:attr(aria-label)}
@@ -159,3 +155,13 @@ body .statuts .statut{flex:0 0 62px;background:none;padding:0;color:#fff;border:
 body .statuts .statut{flex:none;display:flex;align-items:center;gap:12px;color:inherit;text-shadow:none;text-align:left}
 .statuts .statut i{margin:0;background:#7c3aed;color:#fff}.statuts .statut small{font-size:15px}.statut.new i{box-shadow:0 0 0 2px #fff,0 0 0 4px #7c3aed}
 #amis,#messages,#statut,#compte{padding:14px 14px 90px}
+
+body[data-page="accueil"] .acts button,body[data-page="accueil"] .acts button svg{background:none!important;border:0;border-radius:0;box-shadow:none}
+.acts button,.media{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.acts .pop svg{animation:pop .4s}@keyframes pop{35%{transform:scale(1.45) rotate(-10deg)}70%{transform:scale(.85)}}
+.vole{position:fixed;z-index:30;pointer-events:none;color:#7c3aed;font-size:24px;text-shadow:0 0 6px #fff;opacity:0;animation:vole 1s ease-out forwards}
+@keyframes vole{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.3)}}
+.coeur{position:fixed;z-index:30;pointer-events:none;color:#7c3aed;font-size:120px;text-shadow:0 0 14px #fff;animation:coeur .9s forwards}
+@keyframes coeur{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-12deg)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+.choix{position:fixed;z-index:31;display:flex;gap:4px;padding:6px 10px;border-radius:30px;background:#fff;box-shadow:0 4px 18px #0008;animation:pop .3s}
+body .choix button{background:none;border:0;padding:2px 4px;font-size:30px}
