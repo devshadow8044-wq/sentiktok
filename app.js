@@ -96,17 +96,20 @@ const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg
 const short=n=>n>999?(n/1000).toFixed(1).replace('.',',')+' K':n||'';
 const watch=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.6});
 async function feed(){
-  const {data,error}=await sb.from('videos').select('*,profiles!videos_user_id_fkey(*),likes(user_id),comments(count)').order('id',{ascending:false}).limit(30);
+  const {data,error}=await sb.from('videos').select('*,profiles!videos_user_id_fkey(*),likes(user_id),comments(count)').order('id',{ascending:false}).limit(100);
   if(error){fill('#feed',[],'Publications indisponibles.');return}
   const fav=await sb.from('favorites').select('video_id').eq('user_id',me),saved=new Set((fav.data||[]).map(x=>x.video_id));
-  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&v.caption!=='[status]'&&(!v.caption?.startsWith('↻ @')||v.user_id===me||friends.has(v.user_id))&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
+  // une republication est un simple repère : elle montre la publication d'origine aux abonnés
+  for(const v of data)v.reposts=data.filter(r=>r.caption==='[repost]'+v.id&&(r.user_id===me||friends.has(r.user_id)));
+  fill('#feed',data.filter(v=>v.url.startsWith(STORE)&&v.caption!=='[status]'&&!v.caption?.startsWith('↻ @')&&!v.caption?.startsWith('[repost]')&&!blocked.includes(v.user_id)&&!(videoOnly&&(isImg(v.url)||friendsOnly&&!friends.has(v.user_id)))).map(v=>post(v,saved)),'Aucune publication. Touche + pour publier.');
 }
 function post(v,saved){
   const a=el('article'),u=v.profiles,head=el('div','','ph'),m=el(isImg(v.url)?'img':'video');
   head.append(avatar(u),el('b',u.username+(u.verified?' ✔':'')));
-  const re=/^↻ @(\S+)\s*/.exec(v.caption||'');
-  if(re){const t=el('small','','repub');t.append(avatar(u),u.username+' a republié');head.querySelector('b').prepend(t)}
-  const texte=(v.caption||'').replace(/^(↻ @\S+\s*)+/,'');
+  const texte=v.caption||'';
+  const mention=()=>{head.querySelector('.repub')?.remove();const r=v.reposts[0];if(!r)return;
+    const t=el('small','','repub'),n=v.reposts.length-1;t.append(avatar(r.profiles),r.profiles.username+(n?' et '+n+(n>1?' autres ont':' autre ont'):' a')+' republié');head.querySelector('b').prepend(t)};
+  mention();
   if(v.user_id!==me&&!friends.has(v.user_id)){const f=el('button','Suivre');f.onclick=async()=>{const {error}=await sb.from('follows').insert({target_id:v.user_id});if(!error){friends.add(v.user_id);f.remove()}};head.append(f)}
   m.src=v.url;m.className='media';if(m.tagName==='VIDEO'){m.muted=m.loop=m.playsInline=true;let wait;m.onclick=()=>{if(wait){clearTimeout(wait);wait=null;return}
     wait=setTimeout(()=>{wait=null;m.muted=false;if(m.paused)m.play().catch(()=>{});else m.pause()},300)};
@@ -117,8 +120,13 @@ function post(v,saved){
   like.onclick=async()=>{const {error}=liked?await sb.from('likes').delete().match({video_id:v.id,user_id:me}):await sb.from('likes').insert({video_id:v.id});
     if(error)return;liked=!liked;likes+=liked?1:-1;like.classList.toggle('red',liked);like.lastChild.textContent=short(likes)};
   const com=btn('M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4z','Commenter',short(count)),box=el('div','','coms');box.hidden=true;
-  btn('M17 2l4 4-4 4M3 12V6h18M7 22l-4-4 4-4M21 12v6H3','Republier','').onclick=async()=>{if(!confirm('Repartager sur ton compte ?'))return;
-    const {error}=await sb.from('videos').insert({url:v.url,caption:'↻ @'+(re?re[1]:u.username)+' '+texte});if(!error)feed()};
+  const redo=btn('M17 2l4 4-4 4M3 12V6h18M7 22l-4-4 4-4M21 12v6H3','Republier','');
+  let mine=v.reposts.find(r=>r.user_id===me);redo.classList.toggle('done',!!mine);
+  redo.onclick=async()=>{redo.disabled=true;
+    if(mine){const {error}=await sb.from('videos').delete().eq('id',mine.id);if(!error){v.reposts=v.reposts.filter(r=>r!==mine);mine=null}}
+    else{const {data,error}=await sb.from('videos').insert({url:v.url,caption:'[repost]'+v.id}).select('*,profiles!videos_user_id_fkey(*)').single();
+      if(error)alert(error.message);else{mine=data;v.reposts.unshift(data)}}
+    redo.disabled=false;redo.classList.toggle('done',!!mine);mention()};
   btn('M3 5h18L12 21l-2-7zM10 14l11-9','Partager','').onclick=()=>{if(navigator.share)navigator.share({url:v.url}).catch(()=>{});else navigator.clipboard?.writeText(v.url)};
   const keepB=btn('M6 3h12v18l-6-5-6 5z','Favori','');keepB.className='end'+(kept?' full':'');
   keepB.onclick=async()=>{const {error}=kept?await sb.from('favorites').delete().match({video_id:v.id,user_id:me}):await sb.from('favorites').insert({video_id:v.id});
