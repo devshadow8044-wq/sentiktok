@@ -165,3 +165,19 @@ body[data-page="accueil"] .acts button,body[data-page="accueil"] .acts button sv
 @keyframes coeur{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-12deg)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
 .choix{position:fixed;z-index:31;display:flex;gap:4px;padding:6px 10px;border-radius:30px;background:#fff;box-shadow:0 4px 18px #0008;animation:pop .3s}
 body .choix button{background:none;border:0;padding:2px 4px;font-size:30px}
+
+.charge{display:flex;justify-content:center;align-items:center;height:100%;min-height:120px}
+.charge i{width:16px;height:16px;margin:0 -8px;border-radius:50%;background:#7c3aed;animation:tourne .8s linear infinite}.charge i+i{background:#c4b5fd;animation-delay:-.4s}
+@keyframes tourne{0%,100%{transform:translateX(-12px);z-index:1}25%{transform:scale(1.25);z-index:2}50%{transform:translateX(12px)}75%{transform:scale(.7);z-index:0}}
+.fond{position:fixed;inset:0;z-index:25;background:#0006;display:flex;align-items:flex-end;justify-content:center}
+.feuille{position:relative;width:100%;max-width:460px;height:70%;display:flex;flex-direction:column;background:#fff;color:#111;border-radius:18px 18px 0 0;animation:monte .25s}
+@keyframes monte{from{transform:translateY(100%)}}
+.titre{text-align:center;padding:14px;font-size:14px}body .feuille .x{position:absolute;right:8px;top:6px;background:none}
+.liste{flex:1;overflow:auto;padding:0 12px}.vide{text-align:center;color:#888;padding:30px}
+.com{display:flex;gap:10px;padding:9px 0}.com.sous{padding-left:44px}.com>div{flex:1;min-width:0;overflow-wrap:anywhere}.com .av{flex:0 0 36px;height:36px}.com.sous .av{flex-basis:26px;height:26px}.com small{color:#888;font-size:12px}
+body .feuille .com small button,body .feuille .voir{background:none;border:0;color:#666;font-weight:700;padding:0 8px;font-size:12px}body .feuille .voir{display:block;margin-left:40px}
+body .feuille .coeurc{align-self:flex-start;background:none;border:0;padding:4px;color:#888}body .feuille .coeurc.on{color:#7c3aed}
+.emos{display:flex;justify-content:space-between;padding:6px 10px;border-top:1px solid #eee}body .feuille .emos button{background:none;border:0;padding:2px;font-size:24px}
+.rep-a{padding:4px 14px;font-size:12px;color:#666;background:#f5f3ff}
+.feuille form{display:flex;gap:8px;margin:0;padding:8px 10px}.feuille input{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 16px;background:#f1f1f4;color:#111}
+body .feuille .envoi{background:#7c3aed;color:#fff;border:0;border-radius:50%;width:42px;height:42px;padding:0}
