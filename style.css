@@ -186,3 +186,5 @@ body .feuille .envoi{background:#7c3aed;color:#fff;border:0;border-radius:50%;wi
 .partage{width:100%;max-width:460px;background:#fff;color:#111;border-radius:18px 18px 0 0;padding:0 8px 20px;animation:monte .25s}.partage .titre{display:block}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}body .apps button{background:none;border:0;padding:0;color:#111}
 .apps i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#7c3aed;color:#fff;font-style:normal;font-size:22px;font-weight:800}.apps small{font-size:12px}
+
+article{position:relative}article.pause::after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:76px;color:#fffc;text-shadow:0 2px 12px #000;pointer-events:none;z-index:2}
