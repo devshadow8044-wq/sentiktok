@@ -46,6 +46,24 @@ async function openSheet(vid,counter){
     if(parent)opened.add(parent);input.value='';cancel();load()};
   list.append(loader());load();
 }
+function shareSheet(vid){
+  const lien=location.origin+location.pathname+'?v='+vid,t=encodeURIComponent('Regarde sur SenChat : '),u=encodeURIComponent(lien);
+  const fond=make('div','fond'),s=make('div','partage');fond.append(s);document.body.append(fond);fond.onclick=e=>{if(e.target===fond)fond.remove()};
+  s.append(make('b','titre','Partager vers'));const g=make('div','apps');s.append(g);
+  const app=(nom,lettre,fn)=>{const b=make('button');b.append(make('i','',lettre),make('small','',nom));b.onclick=fn;g.append(b)};
+  for(const [nom,l,url] of [['WhatsApp','W','https://wa.me/?text='+t+u],['Facebook','f','https://www.facebook.com/sharer/sharer.php?u='+u],
+    ['Telegram','T','https://t.me/share/url?url='+u+'&text='+t],['X','X','https://twitter.com/intent/tweet?url='+u+'&text='+t],
+    ['SMS','✉','sms:?body='+t+u],['E-mail','@','mailto:?subject=SenChat&body='+t+u]])app(nom,l,()=>{const l=document.createElement('a');l.href=url;l.target='_blank';l.rel='noopener';l.click();fond.remove()});
+  app('Copier','⧉',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(lien);b.lastChild.textContent='Copié ✓'}catch(x){prompt('Copie le lien',lien)}});
+  if(navigator.share)app('Plus','…',()=>navigator.share({title:'SenChat',url:lien}).catch(()=>{}));
+}
+feedBox.addEventListener('click',e=>{
+  const p=e.target.closest('.acts button[aria-label="Partager"]');
+  if(p&&me){e.stopPropagation();shareSheet(p.closest('article').dataset.vid)}
+},true);
+// ouvrir la publication reçue par un lien
+const voulu=new URLSearchParams(location.search).get('v');
+if(voulu){const o=new MutationObserver(()=>{const a=feedBox.querySelector(`article[data-vid="${+voulu}"]`);if(a){o.disconnect();setTimeout(()=>a.scrollIntoView(),100)}});o.observe(feedBox,{childList:true})}
 feedBox.addEventListener('click',e=>{
   const b=e.target.closest('.acts button[aria-label="Commenter"]');if(!b||e.defaultPrevented||!me)return;
   e.stopPropagation();openSheet(+b.closest('article').dataset.vid,b.querySelector('span'));
