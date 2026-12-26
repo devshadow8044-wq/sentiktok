@@ -181,3 +181,8 @@ body .feuille .coeurc{align-self:flex-start;background:none;border:0;padding:4px
 .rep-a{padding:4px 14px;font-size:12px;color:#666;background:#f5f3ff}
 .feuille form{display:flex;gap:8px;margin:0;padding:8px 10px}.feuille input{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 16px;background:#f1f1f4;color:#111}
 body .feuille .envoi{background:#7c3aed;color:#fff;border:0;border-radius:50%;width:42px;height:42px;padding:0}
+
+.repub{display:block;font-size:12px;font-weight:600;color:#c4b5fd}
+.partage{width:100%;max-width:460px;background:#fff;color:#111;border-radius:18px 18px 0 0;padding:0 8px 20px;animation:monte .25s}.partage .titre{display:block}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}body .apps button{background:none;border:0;padding:0;color:#111}
+.apps i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:#7c3aed;color:#fff;font-style:normal;font-size:22px;font-weight:800}.apps small{font-size:12px}
