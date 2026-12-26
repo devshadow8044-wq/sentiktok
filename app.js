@@ -127,7 +127,7 @@ function post(v,saved){
   f.onsubmit=async e=>{e.preventDefault();const body=inp.value.trim();if(!body)return;const {error}=await sb.from('comments').insert({video_id:v.id,body});
     if(!error){inp.value='';com.lastChild.textContent=short(++count);load()}};
   const cap=el('p','','cap');cap.append(el('b',u.username+' '),v.caption||'',el('small',new Date(v.created_at).toLocaleDateString('fr',{day:'numeric',month:'long'})));
-  m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);a.dataset.uid=v.user_id;const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
+  m.ondblclick=()=>{if(videoOnly&&!liked)like.click()};m.addEventListener('click',()=>box.hidden=true);a.dataset.uid=v.user_id;a.dataset.vid=v.id;const stage=el('div','','stage');stage.append(m,bar);a.append(head,stage,cap,box);return a}
 $('#post').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!me)return;
   const caption=prompt('Légende (facultatif)')||'',url=await upload(file);if(!url)return;
   const {error}=await sb.from('videos').insert({url,caption});if(error)alert(error.message);else if(PAGE==='accueil')feed();else go('accueil')};
