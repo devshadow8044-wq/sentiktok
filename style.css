@@ -229,3 +229,7 @@ svg.ic .plein{fill:currentColor;stroke:none}svg.ic .blanc{fill:#111;stroke:none}
 .apps svg.ic{width:28px;height:28px;color:#fff}.apps svg.ic .blanc{fill:#7c3aed}
 body .sact button{display:flex;align-items:center;gap:6px}.sact button.on svg{fill:#7c3aed;stroke:#7c3aed}
 .micro svg.ic{width:110px;height:110px;color:#fff}
+
+.vis{display:grid;grid-template-columns:1fr 1fr;gap:8px}body .vis button{display:flex;align-items:center;gap:8px;padding:10px;border:2px solid #eee;border-radius:14px;background:#fff;color:#111;font-size:13px;text-align:left}
+body .vis button.on{border-color:#7c3aed;background:#f3edff;color:#7c3aed}
+.compo{flex-shrink:0}.compo>*{flex-shrink:0}
