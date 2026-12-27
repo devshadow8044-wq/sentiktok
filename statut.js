@@ -1,4 +1,16 @@
 // Statuts (24 h) sur l'accueil, et détails de la page Compte
+// icônes dessinées d'après les modèles
+const IC={
+supprimer:'<path d="M5 9h14M4 9l-.5-2.500L18 3l.7 2.500zM9 5.800l-.5-2 4-1 .5 2M6 9l1 12h10l1-12M9.500 12v6M12 12v6M14.500 12v6"/>',
+partager:'<path d="M13 4l9 7.500-9 7.500v-4.500c-5 0-8 1.500-11 5 1-7 5-10.500 11-11z"/>',
+aime:'<path d="M12 21l-8-8a5.200 5.200 0 0 1 8-6.500 5.200 5.200 0 0 1 8 6.500z"/>',
+vues:'<path class="plein" d="M2 12q10-13 20 0-10 13-20 0z"/><circle class="blanc" cx="12" cy="12" r="4"/><circle class="plein" cx="12" cy="12" r="2"/>',
+audio:'<path class="plein" d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/>',
+texte:'<path d="M5 2h10l5 5v15H5zM15 2v5h5M8 10h9M8 13h9M8 16h9M8 19h9"/>',
+video:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 8h18M7 3l4 5M12 3l4 5"/><path class="plein" d="M10 11.500l6 3-6 3z"/>',
+photo:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4.200"/><path d="M12 11q2 0 2 2"/>',
+republier:'<path d="M17 2l4 4-4 4M3 12V6h18M7 22l-4-4 4-4M21 12v6H3"/>'};
+const icone=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 (async()=>{
 const {data:{session}}=await sb.auth.getSession(), uid=session?.user.id;
 const page=document.body.dataset.page;
@@ -35,26 +47,26 @@ if(page==='statut'){
       const v=list[i],mine=v.user_id===uid,o=info(v);clearTimeout(timer);
       bars.replaceChildren(...list.map((_,k)=>{const b=make('i',k<i?'fait':k===i?'actif':'');b.append(make('u'));return b}));
       top.textContent=(mine?'Mon statut':'@'+v.profiles.username)+' · '+heure(v.created_at)+(mine?' · '+VIS[o.vis]:'');leg.textContent=o.text;
-      m=make(vid(v.url)?'video':'img');m.src=v.url;zone.replaceChildren(m);if(o.text.startsWith('🎤'))zone.prepend(make('span','micro','🎤'));
+      m=make(vid(v.url)?'video':'img');m.src=v.url;zone.replaceChildren(m);if(o.text.startsWith('🎤')){const mi=make('span','micro');mi.innerHTML=icone('audio');zone.prepend(mi)};
       const bar=bars.children[i].firstChild;
       if(vid(v.url)){m.playsInline=m.autoplay=true;m.onloadedmetadata=()=>bar.style.animationDuration=m.duration+'s';m.onended=()=>next(1);m.play().catch(()=>{m.muted=true;m.play()})}
       else{bar.style.animationDuration='6s';run(6000)}
       if(!seen.includes(v.id)){seen=[...seen,v.id].slice(-300);try{localStorage.setItem('senchat-vus',JSON.stringify(seen))}catch(e){}}
       foot.replaceChildren();
-      const acts=make('div','sact'),btn=t=>{const b=make('button','',t);b.type='button';acts.append(b);return b};
-      const eye=mine?btn('👁 0'):null,like=btn('🤍 0');
+      const acts=make('div','sact'),btn=t=>{const b=make('button','',t);b.type='button';const [n,...reste]=t.split('|');if(IC[n])b.innerHTML=icone(n)+'<span>'+reste.join('')+'</span>';acts.append(b);return b};
+      const eye=mine?btn('vues|0'):null,like=btn('aime|0');
       sb.from('likes').select('user_id').eq('video_id',v.id).then(r=>{let n=(r.data||[]).length,on=(r.data||[]).some(l=>l.user_id===uid);
-        const paint=()=>like.textContent=(on?'💜 ':'🤍 ')+n;paint();
+        const paint=()=>{like.lastChild.textContent=n;like.classList.toggle('on',on)};paint();
         like.onclick=async()=>{const q=on?await sb.from('likes').delete().match({video_id:v.id,user_id:uid}):await sb.from('likes').insert({video_id:v.id});if(!q.error){on=!on;n+=on?1:-1;paint()}}});
       if(mine||o.vis==='tous'){
-        if(!mine){const re=btn('🔁 Republier');re.onclick=async()=>{re.disabled=true;const q=await sb.from('videos').insert({url:v.url,caption:'[status:abonnes]'+(o.text.startsWith('🎤')?'🎤 ':'')+'↻ @'+v.profiles.username});re.textContent=q.error?'Erreur':'Republié ✓'}}
-        const sh=btn('📤 Partager');sh.onclick=async()=>{if(navigator.share)navigator.share({url:v.url}).catch(()=>{});else{await navigator.clipboard?.writeText(v.url);sh.textContent='Lien copié ✓'}};
+        if(!mine){const re=btn('republier|Republier');re.onclick=async()=>{re.disabled=true;const q=await sb.from('videos').insert({url:v.url,caption:'[status:abonnes]'+(o.text.startsWith('🎤')?'🎤 ':'')+'↻ @'+v.profiles.username});re.lastChild.textContent=q.error?'Erreur':'Republié ✓'}}
+        const sh=btn('partager|Partager');sh.onclick=async()=>{if(navigator.share)navigator.share({url:v.url}).catch(()=>{});else{await navigator.clipboard?.writeText(v.url);sh.lastChild.textContent='Lien copié ✓'}};
       }
       foot.append(acts);
       if(mine){
-        sb.from('status_views').select('profiles(username)').eq('video_id',v.id).then(r=>{if(r.error)return;eye.textContent='👁 '+r.data.length;
+        sb.from('status_views').select('profiles(username)').eq('video_id',v.id).then(r=>{if(r.error)return;eye.lastChild.textContent=r.data.length;
           eye.onclick=()=>{pause();alert(r.data.map(d=>'@'+d.profiles.username).join('\n')||'Personne pour le moment.');resume()}});
-        const del=btn('🗑 Supprimer');del.onclick=async()=>{const r=await sb.from('videos').delete().eq('id',v.id);if(!r.error)location.reload()};
+        const del=btn('supprimer|Supprimer');del.onclick=async()=>{const r=await sb.from('videos').delete().eq('id',v.id);if(!r.error)location.reload()};
       }else{
         sb.from('status_views').upsert({video_id:v.id,user_id:uid},{ignoreDuplicates:true}).then(()=>{});
         const form=make('form'),inp=make('input'),send=make('button','','➤');inp.placeholder='Répondre à @'+v.profiles.username+'…';inp.onfocus=pause;send.setAttribute('aria-label','Envoyer');
@@ -88,8 +100,8 @@ if(page==='statut'){
   function menu(){
     const fond=make('div','fond'),m=make('div','partage'),g=make('div','apps');fond.append(m);m.append(make('b','titre','Nouveau statut'),g);document.body.append(fond);
     fond.onclick=e=>{if(e.target===fond)fond.remove()};
-    for(const [ic,nom,fn] of [['📷','Photo',()=>{file.accept='image/*';file.click()}],['🎬','Vidéo',()=>{file.accept='video/*';file.click()}],['✏️','Texte',()=>composer(null,true)],['🎤','Audio',record]]){
-      const b=make('button');b.append(make('i','',ic),make('small','',nom));b.onclick=()=>{fond.remove();fn()};g.append(b)}
+    for(const [ic,nom,fn] of [['photo','Photo',()=>{file.accept='image/*';file.click()}],['video','Vidéo',()=>{file.accept='video/*';file.click()}],['texte','Texte',()=>composer(null,true)],['audio','Audio',record]]){
+      const b=make('button');const i=make('i');i.innerHTML=icone(ic);b.append(i,make('small','',nom));b.onclick=()=>{fond.remove();fn()};g.append(b)}
   }
   async function record(){
     let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('Autorise le micro pour enregistrer un audio.');return}
