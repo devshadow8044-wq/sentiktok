@@ -9,6 +9,10 @@ audio:'<path class="plein" d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9q2 3 0 6M19 
 texte:'<path d="M5 2h10l5 5v15H5zM15 2v5h5M8 10h9M8 13h9M8 16h9M8 19h9"/>',
 video:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 8h18M7 3l4 5M12 3l4 5"/><path class="plein" d="M10 11.500l6 3-6 3z"/>',
 photo:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4.200"/><path d="M12 11q2 0 2 2"/>',
+tous:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q9 9 0 18-9-9 0-18z"/>',
+abonnes:'<circle cx="9" cy="8" r="4"/><path d="M2 21c1-8 13-8 14 0M16 4a4 4 0 0 1 0 8M19 15q3 2 3 6"/>',
+amis:'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M2 20c0-7 8-8 10-3 2-5 10-4 10 3"/>',
+moi:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
 republier:'<path d="M17 2l4 4-4 4M3 12V6h18M7 22l-4-4 4-4M21 12v6H3"/>'};
 const icone=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 (async()=>{
@@ -27,7 +31,7 @@ function view(v,name){
 if(page==='statut'){
   const root=document.querySelector('#statut .statuts');
   if(!uid){root.append(make('a','connect','Connecte-toi pour voir les statuts'));root.firstChild.href='compte.html';return}
-  const VIS={tous:'🌍 Tout le monde',abonnes:'👥 Abonnés et amis',amis:'🤝 Amis seulement',moi:'🔒 Moi uniquement'};
+  const VIS={tous:'Tout le monde',abonnes:'Abonnés et amis',amis:'Amis seulement',moi:'Moi uniquement'};
   let seen=[];try{seen=JSON.parse(localStorage.getItem('senchat-vus'))||[]}catch(e){}
   const rows=async q=>(await q).data||[];
   const following=new Set((await rows(sb.from('follows').select('target_id').eq('user_id',uid))).map(x=>x.target_id));
@@ -83,10 +87,11 @@ if(page==='statut'){
   }
   const file=make('input');file.type='file';file.accept='image/*,video/*';file.hidden=true;document.body.append(file);
   function composer(blobSource,isText){
-    const box=make('div','fond'),s=make('div','feuille compo'),area=make('textarea'),sel=make('select'),ok=make('button','go','Publier'),x=make('button','x','✕');
+    const box=make('div','fond'),s=make('div','feuille compo'),area=make('textarea'),sel=make('div','vis'),ok=make('button','go','Publier'),x=make('button','x','✕');
     area.placeholder=isText?'Écris ton statut…':'Ajouter une légende';area.maxLength=isText?250:200;area.className=isText?'texte':'';
-    for(const [k,l] of Object.entries(VIS)){const o=make('option','',l);o.value=k;sel.append(o)}
-    try{sel.value=localStorage.getItem('senchat-vis')||'abonnes'}catch(e){}
+    const choisir=k=>{sel.value=VIS[k]?k:'abonnes';[...sel.children].forEach(c=>c.classList.toggle('on',c.dataset.k===sel.value))};
+    for(const [k,l] of Object.entries(VIS)){const o=make('button');o.type='button';o.dataset.k=k;o.innerHTML=icone(k)+'<span>'+l+'</span>';o.onclick=()=>choisir(k);sel.append(o)}
+    let v0='abonnes';try{v0=localStorage.getItem('senchat-vis')||v0}catch(e){}choisir(v0);
     s.append(make('b','titre','Nouveau statut'),x);
     const audio=!isText&&blobSource.type.startsWith('audio');
     if(!isText){const p=make(audio?'audio':blobSource.type.startsWith('video')?'video':'img','apercu');p.src=URL.createObjectURL(blobSource);p.controls=audio;p.muted=!audio;s.append(p)}
