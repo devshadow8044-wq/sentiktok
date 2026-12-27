@@ -241,3 +241,12 @@ body .lecture button{background:#0007;color:#fff;border:0;border-radius:14px;pad
 .lecture span{white-space:nowrap;font-variant-numeric:tabular-nums}
 body.tok .lecture{bottom:68px}
 body.tok article.avec-lecture .cap{bottom:106px}body.tok article.avec-lecture .ph{bottom:136px}body.tok article.avec-lecture .acts{bottom:108px}
+
+body.tok .lecture{left:0;right:0;bottom:54px;display:block;height:28px}
+.lecture span{display:none}
+body.tok .lecture input{width:100%;height:28px;margin:0;background:linear-gradient(90deg,#fff var(--p,0%),#fff5 var(--p,0%)) center/100% 3px no-repeat;border-radius:0}
+.lecture input::-webkit-slider-thumb{width:12px;height:12px}
+body.tok article.avec-lecture .cap{bottom:82px}body.tok article.avec-lecture .ph{bottom:112px}body.tok article.avec-lecture .acts{bottom:88px}
+body.cherche.tok .acts,body.cherche.tok .ph,body.cherche.tok .cap,body.cherche.tok header{opacity:0}
+body.cherche .lecture span{display:block;position:absolute;bottom:52px;left:0;right:0;text-align:center;font-size:34px;font-weight:800}
+body.cherche .lecture input::-webkit-slider-thumb{width:18px;height:18px}
