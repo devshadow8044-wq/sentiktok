@@ -55,18 +55,17 @@ feedBox.addEventListener('pointerup',e=>{
 // Barre de lecture des vidéos : reculer, avancer, temps
 (()=>{
 const feedBox=document.querySelector('#feed');
-const time=s=>{s=Math.floor(isFinite(s)?s:0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const time=s=>{s=Math.floor(isFinite(s)?s:0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function bar(a){
   const v=a.querySelector('video.media');if(!v||a.querySelector('.lecture'))return;
   const box=document.createElement('div');box.className='lecture';
-  box.innerHTML='<button type="button" aria-label="Reculer de 10 secondes">« 10</button><input type="range" min="0" max="1000" value="0" aria-label="Position dans la vidéo"><button type="button" aria-label="Avancer de 10 secondes">10 »</button><span>0:00 / 0:00</span>';
-  const [back,range,next,label]=box.children;let drag=false;
+  box.innerHTML='<span></span><input type="range" min="0" max="1000" value="0" aria-label="Position dans la vidéo">';
+  const [label,range]=box.children;let drag=false;
+  const stop=()=>{drag=false;document.body.classList.remove('cherche')};
   const paint=()=>{const d=isFinite(v.duration)?v.duration:0;label.textContent=time(v.currentTime)+' / '+time(d);
     if(!drag)range.value=d?v.currentTime/d*1000:0;range.style.setProperty('--p',range.value/10+'%')};
-  const jump=s=>{if(isFinite(v.duration))v.currentTime=Math.min(v.duration,Math.max(0,v.currentTime+s));paint()};
-  back.onclick=()=>jump(-10);next.onclick=()=>jump(10);
-  range.oninput=()=>{drag=true;if(isFinite(v.duration))v.currentTime=range.value/1000*v.duration;paint()};
-  range.onchange=()=>drag=false;
+  range.oninput=()=>{drag=true;document.body.classList.add('cherche');if(isFinite(v.duration))v.currentTime=range.value/1000*v.duration;paint()};
+  for(const ev of ['change','pointerup','pointercancel','blur'])range.addEventListener(ev,stop);
   v.addEventListener('timeupdate',paint);v.addEventListener('loadedmetadata',paint);
   a.append(box);a.classList.add('avec-lecture');paint();
 }
