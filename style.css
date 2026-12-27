@@ -233,3 +233,11 @@ body .sact button{display:flex;align-items:center;gap:6px}.sact button.on svg{fi
 .vis{display:grid;grid-template-columns:1fr 1fr;gap:8px}body .vis button{display:flex;align-items:center;gap:8px;padding:10px;border:2px solid #eee;border-radius:14px;background:#fff;color:#111;font-size:13px;text-align:left}
 body .vis button.on{border-color:#7c3aed;background:#f3edff;color:#7c3aed}
 .compo{flex-shrink:0}.compo>*{flex-shrink:0}
+
+.lecture{position:absolute;left:8px;right:8px;bottom:4px;z-index:2;display:flex;align-items:center;gap:8px;color:#fff;font-size:12px;text-shadow:0 1px 3px #000}
+body .lecture button{background:#0007;color:#fff;border:0;border-radius:14px;padding:5px 9px;font-size:12px}
+.lecture input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;padding:0;border-radius:4px;background:linear-gradient(90deg,#7c3aed var(--p,0%),#fff6 var(--p,0%))}
+.lecture input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff}
+.lecture span{white-space:nowrap;font-variant-numeric:tabular-nums}
+body.tok .lecture{bottom:68px}
+body.tok article.avec-lecture .cap{bottom:106px}body.tok article.avec-lecture .ph{bottom:136px}body.tok article.avec-lecture .acts{bottom:108px}
