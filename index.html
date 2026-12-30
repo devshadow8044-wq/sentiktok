@@ -1,24 +1,115 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SenChat - Accueil</title>
-<link rel="icon" href="icons/logo.png">
-<link rel="stylesheet" href="style.css">
-</head>
-<body data-page="accueil">
-<header><label aria-label="Publier">+<input type="file" id="post" accept="image/*,video/*" hidden></label><h1>SenChat ⌄</h1><button id="onlyf">Ami(e)s</button><button id="bell" aria-label="Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg><i id="dot" hidden></i></button></header>
-<section id="accueil" class="page">
-<div id="home" class="page"><div id="feed"></div></div>
-</section>
-<nav class="bas"><button data-p="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><small>Accueil</small></button><button data-p="statut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><small>Statut</small></button><button data-p="pub" aria-label="Publier"><span class="plus4">+</span></button><button data-p="amis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2 20c1-7 13-7 14 0M17 7a3 3 0 1 1 0 6M18 15c3 0 4 2 4 5"/></svg><small>Amis</small></button><button data-p="compte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-8 15-8 16 0"/></svg><small>Compte</small></button></nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="serveur.js"></script>
-<script src="app.js"></script>
-<script src="tok.js"></script>
-<script src="statut.js"></script>
-<script src="anim.js"></script>
-<script src="commentaires.js"></script>
-</body>
-</html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maçon au Sénégal</title>
+<meta name="claude:search" content="Jeu 3D à l'horizontale où un maçon sénégalais marche, court, saute et frappe dans des villes reliées par des routes. Carte du Sénégal avec repère GPS, joystick tactile ou clavier.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font:700 13px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#g{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}canvas{display:block}
+button{position:absolute;border:2px solid #fff;border-radius:50%;width:62px;height:62px;background:#000a;color:#fff;font:700 12px system-ui}
+#info{position:absolute;left:10px;top:10px;max-width:55%;background:#fffdf4;color:#1d2a30;padding:6px 10px;border-radius:6px;border-bottom:4px solid #00853f}
+#joy{position:absolute;left:28px;bottom:22px;width:120px;height:120px;border-radius:50%;background:#0005;border:2px solid #fff}
+#knob{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#fff;pointer-events:none}
+#mini{position:absolute;right:10px;top:10px;width:130px;height:100px;background:#86c5e8;border:2px solid #fff;border-radius:6px}
+#big{position:absolute;inset:0;margin:auto;width:92%;height:92%;background:#86c5e8;display:none;border:3px solid #fff;z-index:2}
+</style></head><body><div id="g">
+<div id="info"></div><canvas id="mini" width="520" height="400"></canvas>
+<div id="joy"><div id="knob"></div></div>
+<button id="run" style="right:90px;bottom:18px">Courir</button>
+<button id="jump" style="right:18px;bottom:60px">Sauter</button>
+<button id="hit" style="right:92px;bottom:92px">Frapper</button>
+<button id="full" style="right:150px;top:10px;width:52px;height:52px">Plein écran</button>
+<canvas id="big" width="1040" height="800"></canvas></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,$=i=>document.getElementById(i),G=$('g');
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));G.prepend(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0x9fd3ee);S.fog=new T.Fog(0x9fd3ee,60,150);
+const C=new T.PerspectiveCamera(60,2,.1,300);
+function size(){const W=innerWidth,H=innerHeight,p=H>W,w=p?H:W,h=p?W:H;
+G.style.width=w+'px';G.style.height=h+'px';G.style.transform=p?`translateX(${W}px) rotate(90deg)`:'none';
+R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+S.add(new T.HemisphereLight(0xffffff,0xb08d57,.8));const sun=new T.DirectionalLight(0xfff0d0,.6);sun.position.set(2,4,1);S.add(sun);
+const M={},mat=c=>M[c]||(M[c]=new T.MeshLambertMaterial({color:c}));
+const BOX=new T.BoxGeometry(1,1,1),BALL=new T.SphereGeometry(1,16,12),CYL=new T.CylinderGeometry(1,1,1,12);
+function add(g,c,sx,sy,sz,x,y,z,p=S){const m=new T.Mesh(g,mat(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>add(BOX,c,w,h,d,x,y,z,p);
+const ball=(a,b,c,col,x,y,z,p)=>add(BALL,col,a,b,c,x,y,z,p);
+const cyl=(r,h,c,x,y,z,p)=>add(CYL,c,r,h,r,x,y,z,p);
+box(900,1,700,0xd9b77e,0,-.55,0);
+const towns={Dakar:[-230,20],'Thiès':[-170,5],'Saint-Louis':[-150,-140],Touba:[-80,-20],Kaolack:[-90,60],Tambacounda:[110,50],Ziguinchor:[-150,170]};
+const roads=[['Dakar','Thiès'],['Thiès','Saint-Louis'],['Thiès','Touba'],['Thiès','Kaolack'],['Touba','Kaolack'],['Kaolack','Tambacounda'],['Kaolack','Ziguinchor']];
+roads.forEach(([a,b],i)=>{const[x1,z1]=towns[a],[x2,z2]=towns[b],dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz);
+const g=new T.Group();g.position.set((x1+x2)/2,i*.004,(z1+z2)/2);g.rotation.y=Math.atan2(dx,dz);S.add(g);
+box(11,.1,L,0xbdb3a0,0,0,0,g);box(8,.12,L,0x3d4248,0,.02,0,g);
+for(let z=-L/2+3;z<L/2;z+=6)box(.25,.02,2.5,0xffffff,0,.09,z,g);
+for(const x of[-3.7,3.7])box(.18,.02,L,0xf2c200,x,.09,0,g)});
+const walls=[],cols=[0xe8a54b,0xf0d9b0,0xd9775a,0xf2c94c,0x8fbfa6,0xffffff];
+const roadDist=(x,z)=>Math.min(...roads.map(([a,b])=>{const[p,q]=towns[a],[r,s]=towns[b],dx=r-p,dz=s-q,t=Math.max(0,Math.min(1,((x-p)*dx+(z-q)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-p-t*dx,z-q-t*dz)}));
+Object.values(towns).forEach(([cx,cz],n)=>{cyl(9,.14,0x3d4248,cx,.05,cz);cyl(3,.5,0x00853f,cx,.2,cz);walls.push([cx,cz,3,3]);
+for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=cx+i*13,z=cz+j*13,k=(i+2)*5+j+2+n;
+if((!i&&!j)||roadDist(x,z)<10)continue;
+if(k%7==3){cyl(.7,5,0x8a6a55,x,2.5,z);ball(3,1.6,3,0x5f8a3a,x,5.8,z);walls.push([x,z,1,1]);continue}
+const h=3.5+k%3*1.6;box(7,h,6,cols[k%6],x,h/2,z);box(7.4,.35,6.4,0xf3e7cf,x,h,z);
+box(1.3,2.2,.1,0x1f5f8b,x,1.1,z+3.03);for(const s of[-2.2,2.2])for(let y=2.4;y<h;y+=1.7)box(1,.9,.1,0x1f5f8b,x+s,y,z+3.03);
+walls.push([x,z,3.9,3.4])}});
+function person(shirt,pants,cap,x,z,robe){const g=new T.Group(),skin=0x6b4027;S.add(g);g.position.set(x,0,z);
+const limb=(x,y)=>{const l=new T.Group();l.position.set(x,y,0);g.add(l);return l};
+g.legs=[-.18,.18].map(x=>{const l=limb(x,.95);cyl(.14,.85,pants,0,-.42,0,l);ball(.16,.1,.26,0x241a14,0,-.86,.07,l);return l});
+ball(.4,.52,.26,shirt,0,1.42,0,g);if(robe)add(new T.CylinderGeometry(.34,.55,.85,14),shirt,1,1,.7,0,.95,0,g);
+g.arms=[-.48,.48].map(x=>{const l=limb(x,1.75);cyl(.11,.4,shirt,0,-.18,0,l);cyl(.08,.4,skin,0,-.55,0,l);ball(.1,.12,.1,skin,0,-.82,0,l);return l});
+cyl(.11,.2,skin,0,1.97,0,g);ball(.27,.31,.27,skin,0,2.28,0,g);
+for(const s of[-1,1]){ball(.06,.04,.03,0xffffff,s*.1,2.33,.245,g);ball(.025,.025,.02,0x111111,s*.1,2.33,.272,g);box(.13,.025,.03,0x17100c,s*.1,2.4,.25,g);ball(.05,.08,.05,skin,s*.27,2.28,0,g)}
+ball(.055,.08,.07,skin,0,2.25,.27,g);box(.16,.045,.03,0x8c3f35,0,2.13,.245,g);
+ball(.285,.17,.285,cap,0,2.47,-.02,g);return g}
+const [dx,dz]=towns.Dakar;
+const hero=person(0xf07c2a,0x2f4858,0xf2b705,dx,dz+7);
+const boss=person(0x1f6fd1,0x1f6fd1,0xffffff,dx+6,dz+7,true);
+const folk=[];Object.values(towns).forEach(([x,z],i)=>[0x00853f,0x8e44ad,0xe31b23].forEach((c,j)=>{const p=person(c,0x333a45,j?0x17100c:0xffffff,x-16+j*13,z+6.5,j==1);p.base=p.position.x;p.t=i+j*2;p.stun=0;folk.push(p)}));
+const all=[boss,...folk];
+const free=(x,z)=>!walls.some(w=>Math.abs(x-w[0])<w[2]&&Math.abs(z-w[1])<w[3])&&!all.some(p=>p!==me&&Math.hypot(x-p.position.x,z-p.position.z)<.9);
+let me=hero;
+const pose=(p,t,v)=>[0,1].forEach(i=>{const s=Math.sin(t*(v>8?13:8))*(i?-1:1)*(v?.6:0);p.legs[i].rotation.x=s;p.arms[i].rotation.x=-s});
+let jx=0,jz=0,pid=null,run=false,vy=0,punch=0,gps=null;const J=$('joy'),K=$('knob');
+function joy(e){let x=(e.offsetX-60)/48,z=(e.offsetY-60)/48,l=Math.hypot(x,z);if(l>1){x/=l;z/=l}jx=x;jz=z;K.style.transform=`translate(${x*36}px,${z*36}px)`}
+J.onpointerdown=e=>{pid=e.pointerId;J.setPointerCapture(pid);joy(e)};J.onpointermove=e=>{if(e.pointerId===pid)joy(e)};
+J.onpointerup=J.onpointercancel=()=>{pid=null;jx=jz=0;K.style.transform=''};
+const jump=()=>{if(hero.position.y<=0)vy=7};
+function hit(){punch=.3;const p=folk.find(f=>f.position.distanceTo(hero.position)<2.2);if(p){p.stun=2;say('Aïe ! « Yaw, lu la jot ? »')}}
+let note='Touchez la carte pour choisir une destination.',noteT=0;const say=t=>{note=t;noteT=3};
+$('run').onpointerdown=()=>{run=!run;$('run').style.background=run?'#00853f':'#000a'};
+$('jump').onpointerdown=jump;$('hit').onpointerdown=hit;
+$('full').onclick=()=>{const f=document.documentElement.requestFullscreen;if(f)f.call(document.documentElement).then(()=>screen.orientation.lock('landscape')).catch(()=>say('Plein écran bloqué ici : tournez le téléphone.'));else say('Plein écran non disponible sur ce téléphone.')};
+const keys={};addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' ')jump();if(e.key==='f')hit()});addEventListener('keyup',e=>keys[e.key]=0);
+const border=[[-240,15],[-175,-60],[-160,-150],[-70,-165],[30,-125],[90,-60],[150,20],[190,130],[120,175],[-20,160],[-100,185],[-180,180],[-180,120],[-60,112],[-20,100],[-70,95],[-165,100],[-190,60]];
+const mx=x=>(x+260)*2.2,mz=z=>(z+175)*2.15;
+function map(cv,big){const c=cv.getContext('2d');c.save();c.clearRect(0,0,cv.width,cv.height);c.scale(cv.width/1040,cv.height/800);
+const path=a=>{c.beginPath();a.forEach(([x,z],i)=>c[i?'lineTo':'moveTo'](mx(x),mz(z)))};
+path(border);c.closePath();c.fillStyle='#e9d29a';c.fill();c.lineWidth=5;c.strokeStyle='#00853f';c.stroke();
+c.strokeStyle='#555';roads.forEach(([a,b])=>{path([towns[a],towns[b]]);c.stroke()});
+const dot=(x,z,col,r)=>{c.beginPath();c.arc(mx(x),mz(z),r,0,7);c.fillStyle=col;c.fill()};
+for(const[n,[x,z]]of Object.entries(towns)){dot(x,z,'#222',9);if(big){c.fillStyle='#111';c.font='bold 30px system-ui';c.fillText(n,mx(x)+12,mz(z)-8)}}
+if(gps){c.strokeStyle='#d6249f';c.lineWidth=7;path([[hero.position.x,hero.position.z],gps.p]);c.stroke();dot(...gps.p,'#d6249f',18)}
+dot(hero.position.x,hero.position.z,'#e31b23',16);c.restore()}
+const big=$('big');let open=false;
+$('mini').onpointerdown=()=>{open=true;big.style.display='block'};
+big.onpointerdown=e=>{const x=e.offsetX/big.clientWidth*1040/2.2-260,z=e.offsetY/big.clientHeight*800/2.15-175;
+let best=null;for(const[n,p]of Object.entries(towns))if(Math.hypot(x-p[0],z-p[1])<22)best={n,p};
+gps=best||{n:'Repère',p:[x,z]};open=false;big.style.display='none'};
+const mark=add(new T.ConeGeometry(1,2.4,10),0xd6249f,1,1,1,0,0,0);mark.rotation.x=Math.PI;
+const clock=new T.Clock();let t=0,tick=0;
+function loop(){const d=Math.min(clock.getDelta(),.05);t+=d;const P=hero.position;
+let x=jx+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),z=jz+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0),l=Math.hypot(x,z),v=0;
+if(l>.15&&!open){v=run?13:5;const s=v*d/Math.max(1,l);if(free(P.x+x*s,P.z))P.x+=x*s;if(free(P.x,P.z+z*s))P.z+=z*s;hero.rotation.y=Math.atan2(x,z)}
+vy-=20*d;P.y=Math.max(0,P.y+vy*d);if(!P.y)vy=0;
+pose(hero,t,v);if(punch>0){punch-=d;hero.arms[1].rotation.x=-1.6}
+folk.forEach(f=>{if(f.stun>0){f.stun-=d;pose(f,t,0);f.rotation.x=-.25;return}f.rotation.x=0;
+const nx=f.base+Math.sin(f.t)*8,go=Math.hypot(nx-P.x,f.position.z-P.z)>1.4;if(go){f.t+=d*.3;f.rotation.y=Math.cos(f.t)>0?1.57:-1.57;f.position.x=f.base+Math.sin(f.t)*8}pose(f,t+f.base,go?3:0)});
+let txt=note;noteT-=d;
+if(gps){const m=Math.hypot(gps.p[0]-P.x,gps.p[1]-P.z);mark.position.set(gps.p[0],9+Math.sin(t*3),gps.p[1]);if(m<10){say('Vous êtes arrivé : '+gps.n);gps=null}else if(noteT<=0)txt=`GPS : ${gps.n}, ${Math.round(m)} m. Suivez la ligne rose sur la carte.`}
+mark.visible=!!gps;$('info').textContent=txt;
+C.position.set(P.x,7,P.z+11);C.lookAt(P.x,2,P.z-2);
+if(++tick%6==0){map($('mini'),false);if(open)map(big,true)}
+R.render(S,C);requestAnimationFrame(loop)}
+loop();
+</script></body></html>
