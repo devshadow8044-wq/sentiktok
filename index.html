@@ -1,11 +1,59 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Pirogue Sénégal</title><link rel="stylesheet" href="css/style.css"></head>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Pirogue Sénégal — La Traversée</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
 <body>
-<div id="hud"><div id="jauges"></div><div id="dialogue"></div>
-<div id="stick"><i></i></div>
-<div id="actions"><button id="bCam">Caméra</button><button id="bParler">Parler</button><button id="bPause">Pause</button></div></div>
-<div id="panneau"></div>
+<div id="jeu">
+  <div id="vignette"></div>
+
+  <div id="hud">
+    <div id="topbar">
+      <div id="scenarioNom">Départ de Mbour</div>
+      <div id="jauges">
+        <div class="jauge"><label>Eau</label><div class="bar"><i id="barEau"></i></div><span id="valEau">100%</span></div>
+        <div class="jauge"><label>Carburant</label><div class="bar"><i id="barEssence"></i></div><span id="valEssence">100%</span></div>
+        <div class="jauge"><label>Moral</label><div class="bar"><i id="barMoral"></i></div><span id="valMoral">80%</span></div>
+      </div>
+      <div id="boussole">
+        <div id="cap">Cap N</div>
+        <div id="traversee"><i id="barTraversee"></i></div>
+        <small>Vers l'horizon</small>
+      </div>
+    </div>
+
+    <div id="vitesse"><b id="vit">0</b><small>nœuds</small></div>
+
+    <div id="dialogue"><b id="dialNom"></b><span id="dialTxt"></span></div>
+
+    <div id="stick"><i></i></div>
+
+    <div id="actions">
+      <button id="bCam" class="rond" aria-label="Changer de caméra">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <small>Caméra</small>
+      </button>
+      <button id="bParler" class="rond" aria-label="Écouter un passager">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>
+        <small>Écouter</small>
+      </button>
+      <button id="bPause" class="rond" aria-label="Pause">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 5v14M16 5v14"/></svg>
+        <small>Pause</small>
+      </button>
+    </div>
+  </div>
+
+  <div id="panneau"></div>
+  <div id="toast"></div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/monde.js"></script><script src="js/histoire.js"></script><script src="js/jeu.js"></script>
-</body></html>
+<script src="js/monde.js"></script>
+<script src="js/histoire.js"></script>
+<script src="js/jeu.js"></script>
+</body>
+</html>
